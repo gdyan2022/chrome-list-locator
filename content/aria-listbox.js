@@ -684,6 +684,9 @@
     mount() {
       if (this._destroyed) return this;
       this.listbox.setAttribute(ENHANCED_ATTR, "1");
+      if (global.ListLocatorFuzzy && global.ListLocatorFuzzy.preparePinyin) {
+        global.ListLocatorFuzzy.preparePinyin(this.options, (o) => o.label);
+      }
       this.hud.mount();
       this.hud.updatePosition(this.listbox);
       this.hud.setQuery(this.query, this.visibleOptions.length, this.options.length);
@@ -795,6 +798,9 @@
       if (this._destroyed || !this.listbox.isConnected) return;
       // Preserve STYLE_KEY entries: re-collect from DOM
       this.options = collectOptions(this.listbox);
+      if (global.ListLocatorFuzzy && global.ListLocatorFuzzy.preparePinyin) {
+        global.ListLocatorFuzzy.preparePinyin(this.options, (o) => o.label);
+      }
     }
 
     applyFilter() {

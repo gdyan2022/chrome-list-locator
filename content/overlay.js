@@ -165,6 +165,9 @@
       this.close({ silent: true });
       this._select = select;
       this._allOptions = options.filter((o) => !o.disabled);
+      if (global.ListLocatorFuzzy && global.ListLocatorFuzzy.preparePinyin) {
+        global.ListLocatorFuzzy.preparePinyin(this._allOptions, (o) => o.label);
+      }
       this._onSelect = handlers.onSelect;
       this._onClose = handlers.onClose || null;
       this._ensureDom();
