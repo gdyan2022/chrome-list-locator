@@ -1,6 +1,6 @@
 # Chrome List Locator
 
-Searchable fuzzy matching for long dropdowns: native `<select>` (v1), non-editable ARIA combobox/listbox widgets (v2), and **Chinese pinyin** queries (v2.1).
+Searchable fuzzy matching for long dropdowns: native `<select>` (v1), non-editable ARIA combobox/listbox widgets (v2), **Chinese pinyin** (v2.1), and **dual distribution** as a Chrome MV3 extension or a Tampermonkey userscript (v3).
 
 ## Features (v1) — native `<select>`
 
@@ -43,7 +43,9 @@ node scripts/generate-pinyin-data.mjs --coverage=8105 --source=mozillazg
 - Packaged subset: 8105-character coverage (`kMandarin_8105.txt`) + merged readings from `pinyin.txt`
 - See the header of `content/pinyin-data.js` for source commit hash, generation date, and MIT license summary
 
-## Install (Load unpacked)
+## Install — Chrome extension (Load unpacked)
+
+Chrome **Developer mode** is required for unpacked extensions:
 
 1. Open Chrome → `chrome://extensions`
 2. Enable **Developer mode** (top right)
@@ -53,6 +55,35 @@ node scripts/generate-pinyin-data.mjs --coverage=8105 --source=mozillazg
 6. Try English (`ger` → Germany), Chinese pinyin (`deguo` → 德国), and v2 ARIA demos
 
 > Tip: after code changes, click the refresh icon on the extension card, then reload the test page.
+
+## Install — Tampermonkey userscript
+
+Chrome **Developer mode is not required** for the userscript path (only Tampermonkey itself).
+
+1. Install [Tampermonkey](https://www.tampermonkey.net/) from your browser’s extension store.
+2. Install the checked-in artifact [`dist/chrome-list-locator.user.js`](dist/chrome-list-locator.user.js) (open the file / raw URL in the browser, or use Tampermonkey → Create new script → paste).
+3. Or build locally: `node scripts/build-userscript.mjs`
+4. **Do not run the Chrome extension and the userscript on the same profile at once** — first runtime wins via a DOM marker (`data-cll-runtime`), but only one channel should be enabled.
+5. Settings for the userscript live in the **Tampermonkey menu** (global toggle, disable this site, set threshold, show settings) — not the extension popup.
+6. Test against `test/demo.html` using a **local static server** (default metadata is `@match *://*/*`).
+
+### file:// testing for userscripts
+
+Default `@match *://*/*` does **not** cover `file://` pages. For local file demos either:
+
+- serve the demo over `http://localhost`, **or**
+- temporarily add `// @match file:///*` to the userscript metadata (and allow Tampermonkey access to file URLs if the browser asks).
+
+### Build / release notes (maintainers)
+
+```bash
+node scripts/build-userscript.mjs          # write dist/
+node scripts/build-userscript.mjs --check  # fail if dist drifts from sources
+```
+
+- `manifest.json` `version` is the single source for userscript `@version`.
+- Rebuild and commit `dist/chrome-list-locator.user.js` before release.
+- Placeholder `@updateURL` / `@downloadURL` live in `scripts/build-userscript.mjs` until a canonical raw URL exists.
 
 ## Manual test checklist (`test/demo.html`)
 
@@ -95,13 +126,22 @@ Permissions: **`storage` only** (Manifest V3).
 ```
 manifest.json
 content/
-  pinyin-data.js   # generated 8105-char pinyin table (v2.1)
-  fuzzy.js         # fuzzy + pinyin scoring
-  aria-listbox.js  # v2 ARIA listbox enhancer
-  overlay.js       # v1 Shadow DOM select panel
-  content.js       # settings, v1 select, boots v2 controller
+  pinyin-data.js            # generated 8105-char pinyin table
+  fuzzy.js                  # fuzzy + pinyin scoring
+  aria-listbox.js           # ARIA listbox enhancer
+  overlay.js                # native select Shadow DOM panel
+  settings-schema.js        # shared defaults / normalize
+  settings-store-chrome.js  # chrome.storage backend
+  settings-store-gm.js      # GM_* backend (userscript)
+  content-core.js           # channel-agnostic runtime
+  ext-bootstrap.js          # extension entry
+  userscript-menu.js        # TM menu commands
+  userscript-bootstrap.js   # userscript entry
 scripts/
   generate-pinyin-data.mjs
+  build-userscript.mjs
+dist/
+  chrome-list-locator.user.js   # generated userscript (tracked)
 popup/
   popup.html
   popup.css
@@ -109,13 +149,12 @@ popup/
 test/
   demo.html
 docs/design/
-  v2-aria-listbox.md
-  v2.1-pinyin-matching.md
+  …
 icons/
 README.md
 ```
 
-No build step for the extension itself — pure vanilla JS, load unpacked as-is. Pinyin table is pre-generated.
+No build step is required to load the **extension** unpacked. The **userscript** is prebuilt in `dist/`; rebuild with `node scripts/build-userscript.mjs` after core changes.
 
 ## Known limitations
 
