@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chrome List Locator — Demo</title>
+  <style>
+    :root {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #111827;
+      background: #f8fafc;
+    }
+    body {
+      max-width: 720px;
+      margin: 32px auto;
+      padding: 0 16px 48px;
+      line-height: 1.5;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+    .lead { color: #4b5563; margin-top: 0; }
+    section {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 16px 18px 18px;
+      margin: 16px 0;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    h2 { font-size: 1.05rem; margin: 0 0 6px; }
+    p.note { margin: 0 0 12px; color: #6b7280; font-size: 0.9rem; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    select {
+      width: 100%;
+      max-width: 420px;
+      padding: 8px 10px;
+      font-size: 14px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+    }
+    .log {
+      margin-top: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 6px;
+      min-height: 2.5em;
+      white-space: pre-wrap;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      vertical-align: middle;
+      margin-left: 6px;
+    }
+    .badge.warn { background: #fef3c7; color: #b45309; }
+    .badge.ok { background: #d1fae5; color: #047857; }
+    button {
+      margin-top: 8px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      cursor: pointer;
+      font: inherit;
+    }
+    button:hover { background: #e2e8f0; }
+    code { font-size: 0.9em; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Chrome List Locator — Demo</h1>
+  <p class="lead">
+    Load the unpacked extension, then exercise the cases below.
+    Expected: long lists open a searchable panel; short lists stay native.
+  </p>
+
+  <section>
+    <h2>1. Long country list <span class="badge">235 options</span></h2>
+    <p class="note">
+      Click the select, type <code>ger</code>, highlight <strong>Germany</strong>, press Enter.
+      Value + <code>change</code> / <code>input</code> should update the log.
+    </p>
+    <label for="countries">Country / region</label>
+    <select id="countries" name="countries">
+      <option value="">— Select a country —</option>
+          <option value="Afghanistan">Afghanistan</option>
+          <option value="Albania">Albania</option>
+          <option value="Algeria">Algeria</option>
+          <option value="Andorra">Andorra</option>
+          <option value="Angola">Angola</option>
+          <option value="Antigua and Barbuda">Antigua and Barbuda</option>
+          <option value="Argentina">Argentina</option>
+          <option value="Armenia">Armenia</option>
+          <option value="Australia">Australia</option>
+          <option value="Austria">Austria</option>
+          <option value="Azerbaijan">Azerbaijan</option>
+          <option value="Bahamas">Bahamas</option>
+          <option value="Bahrain">Bahrain</option>
+          <option value="Bangladesh">Bangladesh</option>
+          <option value="Barbados">Barbados</option>
+          <option value="Belarus">Belarus</option>
+          <option value="Belgium">Belgium</option>
+          <option value="Belize">Belize</option>
+          <option value="Benin">Benin</option>
+          <option value="Bhutan">Bhutan</option>
+          <option value="Bolivia">Bolivia</option>
+          <option value="Bosnia and Herzegovina">Bosnia and Herzegovina</option>
+          <option value="Botswana">Botswana</option>
+          <option value="Brazil">Brazil</option>
+          <option value="Brunei">Brunei</option>
+          <option value="Bulgaria">Bulgaria</option>
+          <option value="Burkina Faso">Burkina Faso</option>
+          <option value="Burundi">Burundi</option>
+          <option value="Cabo Verde">Cabo Verde</option>
+          <option value="Cambodia">Cambodia</option>
+          <option value="Cameroon">Cameroon</option>
+          <option value="Canada">Canada</option>
+          <option value="Central African Republic">Central African Republic</option>
+          <option value="Chad">Chad</option>
+          <option value="Chile">Chile</option>
+          <option value="China">China</option>
+          <option value="Colombia">Colombia</option>
+          <option value="Comoros">Comoros</option>
+          <option value="Congo (Congo-Brazzaville)">Congo (Congo-Brazzaville)</option>
+          <option value="Costa Rica">Costa Rica</option>
+          <option value="Croatia">Croatia</option>
+          <option value="Cuba">Cuba</option>
+          <option value="Cyprus">Cyprus</option>
+          <option value="Czechia">Czechia</option>
+          <option value="Democratic Republic of the Congo">Democratic Republic of the Congo</option>
+          <option value="Denmark">Denmark</option>
+          <option value="Djibouti">Djibouti</option>
+          <option value="Dominica">Dominica</option>
+          <option value="Dominican Republic">Dominican Republic</option>
+          <option value="Ecuador">Ecuador</option>
+          <option value="Egypt">Egypt</option>
+          <option value="El Salvador">El Salvador</option>
+          <option value="Equatorial Guinea">Equatorial Guinea</option>
+          <option value="Eritrea">Eritrea</option>
+          <option value="Estonia">Estonia</option>
+          <option value="Eswatini">Eswatini</option>
+          <option value="Ethiopia">Ethiopia</option>
+          <option value="Fiji">Fiji</option>
+          <option value="Finland">Finland</option>
+          <option value="France">France</option>
+          <option value="Gabon">Gabon</option>
+          <option value="Gambia">Gambia</option>
+          <option value="Georgia">Georgia</option>
+          <option value="Germany">Germany</option>
+          <option value="Ghana">Ghana</option>
+          <option value="Greece">Greece</option>
+          <option value="Grenada">Grenada</option>
+          <option value="Guatemala">Guatemala</option>
+          <option value="Guinea">Guinea</option>
+          <option value="Guinea-Bissau">Guinea-Bissau</option>
+          <option value="Guyana">Guyana</option>
+          <option value="Haiti">Haiti</option>
+          <option value="Holy See">Holy See</option>
+          <option value="Honduras">Honduras</option>
+          <option value="Hungary">Hungary</option>
+          <option value="Iceland">Iceland</option>
+          <option value="India">India</option>
+          <option value="Indonesia">Indonesia</option>
+          <option value="Iran">Iran</option>
+          <option value="Iraq">Iraq</option>
+          <option value="Ireland">Ireland</option>
+          <option value="Israel">Israel</option>
+          <option value="Italy">Italy</option>
+          <option value="Jamaica">Jamaica</option>
+          <option value="Japan">Japan</option>
+          <option value="Jordan">Jordan</option>
+          <option value="Kazakhstan">Kazakhstan</option>
+          <option value="Kenya">Kenya</option>
+          <option value="Kiribati">Kiribati</option>
+          <option value="Kuwait">Kuwait</option>
+          <option value="Kyrgyzstan">Kyrgyzstan</option>
+          <option value="Laos">Laos</option>
+          <option value="Latvia">Latvia</option>
+          <option value="Lebanon">Lebanon</option>
+          <option value="Lesotho">Lesotho</option>
+          <option value="Liberia">Liberia</option>
+          <option value="Libya">Libya</option>
+          <option value="Liechtenstein">Liechtenstein</option>
+          <option value="Lithuania">Lithuania</option>
+          <option value="Luxembourg">Luxembourg</option>
+          <option value="Madagascar">Madagascar</option>
+          <option value="Malawi">Malawi</option>
+          <option value="Malaysia">Malaysia</option>
+          <option value="Maldives">Maldives</option>
+          <option value="Mali">Mali</option>
+          <option value="Malta">Malta</option>
+          <option value="Marshall Islands">Marshall Islands</option>
+          <option value="Mauritania">Mauritania</option>
+          <option value="Mauritius">Mauritius</option>
+          <option value="Mexico">Mexico</option>
+          <option value="Micronesia">Micronesia</option>
+          <option value="Moldova">Moldova</option>
+          <option value="Monaco">Monaco</option>
+          <option value="Mongolia">Mongolia</option>
+          <option value="Montenegro">Montenegro</option>
+          <option value="Morocco">Morocco</option>
+          <option value="Mozambique">Mozambique</option>
+          <option value="Myanmar">Myanmar</option>
+          <option value="Namibia">Namibia</option>
+          <option value="Nauru">Nauru</option>
+          <option value="Nepal">Nepal</option>
+          <option value="Netherlands">Netherlands</option>
+          <option value="New Zealand">New Zealand</option>
+          <option value="Nicaragua">Nicaragua</option>
+          <option value="Niger">Niger</option>
+          <option value="Nigeria">Nigeria</option>
+          <option value="North Korea">North Korea</option>
+          <option value="North Macedonia">North Macedonia</option>
+          <option value="Norway">Norway</option>
+          <option value="Oman">Oman</option>
+          <option value="Pakistan">Pakistan</option>
+          <option value="Palau">Palau</option>
+          <option value="Palestine State">Palestine State</option>
+          <option value="Panama">Panama</option>
+          <option value="Papua New Guinea">Papua New Guinea</option>
+          <option value="Paraguay">Paraguay</option>
+          <option value="Peru">Peru</option>
+          <option value="Philippines">Philippines</option>
+          <option value="Poland">Poland</option>
+          <option value="Portugal">Portugal</option>
+          <option value="Qatar">Qatar</option>
+          <option value="Romania">Romania</option>
+          <option value="Russia">Russia</option>
+          <option value="Rwanda">Rwanda</option>
+          <option value="Saint Kitts and Nevis">Saint Kitts and Nevis</option>
+          <option value="Saint Lucia">Saint Lucia</option>
+          <option value="Saint Vincent and the Grenadines">Saint Vincent and the Grenadines</option>
+          <option value="Samoa">Samoa</option>
+          <option value="San Marino">San Marino</option>
+          <option value="Sao Tome and Principe">Sao Tome and Principe</option>
+          <option value="Saudi Arabia">Saudi Arabia</option>
+          <option value="Senegal">Senegal</option>
+          <option value="Serbia">Serbia</option>
+          <option value="Seychelles">Seychelles</option>
+          <option value="Sierra Leone">Sierra Leone</option>
+          <option value="Singapore">Singapore</option>
+          <option value="Slovakia">Slovakia</option>
+          <option value="Slovenia">Slovenia</option>
+          <option value="Solomon Islands">Solomon Islands</option>
+          <option value="Somalia">Somalia</option>
+          <option value="South Africa">South Africa</option>
+          <option value="South Korea">South Korea</option>
+          <option value="South Sudan">South Sudan</option>
+          <option value="Spain">Spain</option>
+          <option value="Sri Lanka">Sri Lanka</option>
+          <option value="Sudan">Sudan</option>
+          <option value="Suriname">Suriname</option>
+          <option value="Sweden">Sweden</option>
+          <option value="Switzerland">Switzerland</option>
+          <option value="Syria">Syria</option>
+          <option value="Tajikistan">Tajikistan</option>
+          <option value="Tanzania">Tanzania</option>
+          <option value="Thailand">Thailand</option>
+          <option value="Timor-Leste">Timor-Leste</option>
+          <option value="Togo">Togo</option>
+          <option value="Tonga">Tonga</option>
+          <option value="Trinidad and Tobago">Trinidad and Tobago</option>
+          <option value="Tunisia">Tunisia</option>
+          <option value="Turkey">Turkey</option>
+          <option value="Turkmenistan">Turkmenistan</option>
+          <option value="Tuvalu">Tuvalu</option>
+          <option value="Uganda">Uganda</option>
+          <option value="Ukraine">Ukraine</option>
+          <option value="United Arab Emirates">United Arab Emirates</option>
+          <option value="United Kingdom">United Kingdom</option>
+          <option value="United States of America">United States of America</option>
+          <option value="Uruguay">Uruguay</option>
+          <option value="Uzbekistan">Uzbekistan</option>
+          <option value="Vanuatu">Vanuatu</option>
+          <option value="Venezuela">Venezuela</option>
+          <option value="Vietnam">Vietnam</option>
+          <option value="Yemen">Yemen</option>
+          <option value="Zambia">Zambia</option>
+          <option value="Zimbabwe">Zimbabwe</option>
+          <option value="Åland Islands">Åland Islands</option>
+          <option value="American Samoa">American Samoa</option>
+          <option value="Anguilla">Anguilla</option>
+          <option value="Aruba">Aruba</option>
+          <option value="Bermuda">Bermuda</option>
+          <option value="Cayman Islands">Cayman Islands</option>
+          <option value="Cook Islands">Cook Islands</option>
+          <option value="Curaçao">Curaçao</option>
+          <option value="Falkland Islands">Falkland Islands</option>
+          <option value="Faroe Islands">Faroe Islands</option>
+          <option value="French Guiana">French Guiana</option>
+          <option value="French Polynesia">French Polynesia</option>
+          <option value="Gibraltar">Gibraltar</option>
+          <option value="Greenland">Greenland</option>
+          <option value="Guadeloupe">Guadeloupe</option>
+          <option value="Guam">Guam</option>
+          <option value="Guernsey">Guernsey</option>
+          <option value="Hong Kong">Hong Kong</option>
+          <option value="Isle of Man">Isle of Man</option>
+          <option value="Jersey">Jersey</option>
+          <option value="Macao">Macao</option>
+          <option value="Martinique">Martinique</option>
+          <option value="Mayotte">Mayotte</option>
+          <option value="Montserrat">Montserrat</option>
+          <option value="New Caledonia">New Caledonia</option>
+          <option value="Niue">Niue</option>
+          <option value="Northern Mariana Islands">Northern Mariana Islands</option>
+          <option value="Pitcairn">Pitcairn</option>
+          <option value="Puerto Rico">Puerto Rico</option>
+          <option value="Réunion">Réunion</option>
+          <option value="Saint Barthélemy">Saint Barthélemy</option>
+          <option value="Saint Helena">Saint Helena</option>
+          <option value="Saint Martin">Saint Martin</option>
+          <option value="Saint Pierre and Miquelon">Saint Pierre and Miquelon</option>
+          <option value="Sint Maarten">Sint Maarten</option>
+          <option value="Taiwan">Taiwan</option>
+          <option value="Tokelau">Tokelau</option>
+          <option value="Turks and Caicos Islands">Turks and Caicos Islands</option>
+          <option value="U.S. Virgin Islands">U.S. Virgin Islands</option>
+          <option value="Wallis and Futuna">Wallis and Futuna</option>
+          <option value="Western Sahara">Western Sahara</option>
+    </select>
+    <div class="log" id="log-countries">value: (none)</div>
+  </section>
+
+  <section>
+    <h2>2. Optgroup list <span class="badge">grouped</span></h2>
+    <p class="note">Groups should appear as section labels in the panel. Disabled option is skipped.</p>
+    <label for="cities">City</label>
+    <select id="cities" name="cities">
+      <option value="">— Select a city —</option>
+      <optgroup label="Europe">
+        <option value="berlin">Berlin</option>
+        <option value="paris">Paris</option>
+        <option value="rome">Rome</option>
+        <option value="madrid">Madrid</option>
+        <option value="lisbon">Lisbon</option>
+        <option value="vienna">Vienna</option>
+        <option value="prague">Prague</option>
+        <option value="warsaw">Warsaw</option>
+        <option value="athens">Athens</option>
+        <option value="oslo">Oslo</option>
+        <option value="stockholm">Stockholm</option>
+        <option value="helsinki">Helsinki</option>
+      </optgroup>
+      <optgroup label="Asia">
+        <option value="tokyo">Tokyo</option>
+        <option value="seoul">Seoul</option>
+        <option value="beijing">Beijing</option>
+        <option value="shanghai">Shanghai</option>
+        <option value="singapore">Singapore</option>
+        <option value="bangkok">Bangkok</option>
+        <option value="delhi">Delhi</option>
+        <option value="mumbai">Mumbai</option>
+        <option value="dubai">Dubai</option>
+        <option value="taipei">Taipei</option>
+        <option value="hongkong">Hong Kong</option>
+      </optgroup>
+      <optgroup label="Americas">
+        <option value="nyc">New York</option>
+        <option value="la">Los Angeles</option>
+        <option value="toronto">Toronto</option>
+        <option value="mexico-city">Mexico City</option>
+        <option value="sao-paulo">São Paulo</option>
+        <option value="buenos-aires">Buenos Aires</option>
+        <option value="lima">Lima</option>
+        <option value="bogota">Bogotá</option>
+        <option value="santiago">Santiago</option>
+        <option value="chicago" disabled>Chicago (disabled)</option>
+      </optgroup>
+    </select>
+    <div class="log" id="log-cities">value: (none)</div>
+  </section>
+
+  <section>
+    <h2>3. Dynamically inserted select <span class="badge">MutationObserver</span></h2>
+    <p class="note">Click the button to inject a long select. It should become enhanced without reloading.</p>
+    <button type="button" id="btn-dynamic">Insert dynamic select</button>
+    <div id="dynamic-mount"></div>
+    <div class="log" id="log-dynamic">value: (none)</div>
+  </section>
+
+  <section>
+    <h2>4. Short list <span class="badge warn">should NOT enhance</span></h2>
+    <p class="note">Fewer than the threshold (default 10) → native browser dropdown only.</p>
+    <label for="colors">Favorite color</label>
+    <select id="colors" name="colors">
+      <option value="">— Pick —</option>
+      <option value="red">Red</option>
+      <option value="green">Green</option>
+      <option value="blue">Blue</option>
+      <option value="yellow">Yellow</option>
+    </select>
+    <div class="log" id="log-colors">value: (none)</div>
+  </section>
+
+  <section>
+    <h2>5. React-like controlled select <span class="badge ok">native setter</span></h2>
+    <p class="note">
+      Simulates a controlled component: value is re-applied via the property descriptor after each change.
+      Selecting via the panel must still stick.
+    </p>
+    <label for="reactish">Controlled country sample</label>
+    <select id="reactish" name="reactish">
+      <option value="">— Select —</option>
+      <option value="us">United States</option>
+      <option value="uk">United Kingdom</option>
+      <option value="de">Germany</option>
+      <option value="fr">France</option>
+      <option value="jp">Japan</option>
+      <option value="cn">China</option>
+      <option value="br">Brazil</option>
+      <option value="in">India</option>
+      <option value="au">Australia</option>
+      <option value="ca">Canada</option>
+      <option value="mx">Mexico</option>
+      <option value="za">South Africa</option>
+    </select>
+    <div class="log" id="log-reactish">value: (none)</div>
+  </section>
+
+  <script>
+    function wire(id, logId) {
+      const el = document.getElementById(id);
+      const log = document.getElementById(logId);
+      if (!el || !log) return;
+      const render = (ev) => {
+        const label = el.selectedOptions[0] ? el.selectedOptions[0].text : "";
+        log.textContent =
+          "event: " + (ev ? ev.type : "init") +
+          "\nvalue: " + JSON.stringify(el.value) +
+          "\nlabel: " + label +
+          "\nenhanced: " + (el.getAttribute("data-cll-enhanced") === "1" ? "yes" : "no");
+      };
+      el.addEventListener("input", render);
+      el.addEventListener("change", render);
+      render(null);
+    }
+
+    wire("countries", "log-countries");
+    wire("cities", "log-cities");
+    wire("colors", "log-colors");
+    wire("reactish", "log-reactish");
+
+    // Controlled-component simulation (React-style)
+    (function () {
+      const el = document.getElementById("reactish");
+      let state = el.value;
+      const proto = HTMLSelectElement.prototype;
+      const desc = Object.getOwnPropertyDescriptor(proto, "value");
+      el.addEventListener("change", () => {
+        state = el.value;
+      });
+      // Periodically re-assert "controlled" value like React does after setState
+      setInterval(() => {
+        if (desc && desc.set) desc.set.call(el, state);
+        else el.value = state;
+      }, 500);
+    })();
+
+    document.getElementById("btn-dynamic").addEventListener("click", () => {
+      const mount = document.getElementById("dynamic-mount");
+      mount.innerHTML = "";
+      const label = document.createElement("label");
+      label.htmlFor = "dynamic-select";
+      label.textContent = "Dynamic long list";
+      label.style.display = "block";
+      label.style.marginTop = "10px";
+      const select = document.createElement("select");
+      select.id = "dynamic-select";
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "— Dynamic countries —";
+      select.appendChild(placeholder);
+      const sample = ['Afghanistan', 'Albania', 'Algeria', 'Andorra', 'Angola', 'Antigua and Barbuda', 'Argentina', 'Armenia', 'Australia', 'Austria', 'Azerbaijan', 'Bahamas', 'Bahrain', 'Bangladesh', 'Barbados', 'Belarus', 'Belgium', 'Belize', 'Benin', 'Bhutan', 'Bolivia', 'Bosnia and Herzegovina', 'Botswana', 'Brazil', 'Brunei', 'Bulgaria', 'Burkina Faso', 'Burundi', 'Cabo Verde', 'Cambodia', 'Cameroon', 'Canada', 'Central African Republic', 'Chad', 'Chile', 'China', 'Colombia', 'Comoros', 'Congo (Congo-Brazzaville)', 'Costa Rica', 'Croatia', 'Cuba', 'Cyprus', 'Czechia', 'Democratic Republic of the Congo', 'Denmark', 'Djibouti', 'Dominica', 'Dominican Republic', 'Ecuador', 'Egypt', 'El Salvador', 'Equatorial Guinea', 'Eritrea', 'Estonia', 'Eswatini', 'Ethiopia', 'Fiji', 'Finland', 'France', 'Gabon', 'Gambia', 'Georgia', 'Germany', 'Ghana', 'Greece', 'Grenada', 'Guatemala', 'Guinea', 'Guinea-Bissau', 'Guyana', 'Haiti', 'Holy See', 'Honduras', 'Hungary', 'Iceland', 'India', 'Indonesia', 'Iran', 'Iraq'];
+      sample.forEach((name, i) => {
+        const o = document.createElement("option");
+        o.value = "d-" + i;
+        o.textContent = name;
+        select.appendChild(o);
+      });
+      mount.appendChild(label);
+      mount.appendChild(select);
+      wire("dynamic-select", "log-dynamic");
+    });
+  </script>
+</body>
+</html>
