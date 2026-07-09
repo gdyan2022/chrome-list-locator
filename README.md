@@ -1,12 +1,12 @@
 # Chrome List Locator
 
-Searchable fuzzy matching for long dropdowns: native `<select>` (v1) and non-editable ARIA combobox/listbox widgets (v2).
+Searchable fuzzy matching for long dropdowns: native `<select>` (v1), non-editable ARIA combobox/listbox widgets (v2), and **Chinese pinyin** queries (v2.1).
 
 ## Features (v1) — native `<select>`
 
 - **Native `<select>` only** (single-select). Custom widgets that are not ARIA listboxes and `multiple` selects are not enhanced by this path.
 - **Threshold**: only enhances lists with at least *N* options (default **10**, configurable). Short lists keep native behavior.
-- **Fuzzy filter**: lightweight subsequence + prefix/continuous-run scoring. Works with general Unicode text (no pinyin dependency).
+- **Fuzzy filter**: lightweight subsequence + prefix/continuous-run scoring. Works with general Unicode text.
 - **Keyboard**: `↑` / `↓` move highlight, `Enter` selects, `Esc` closes.
 - **`<optgroup>`** labels shown as group headers; **disabled** options (and disabled optgroups) skipped.
 - **Framework-friendly value sync**: sets value via `HTMLSelectElement.prototype` value setter, then dispatches bubbling `input` and `change` events (React-controlled compatible).
@@ -23,6 +23,26 @@ Searchable fuzzy matching for long dropdowns: native `<select>` (v1) and non-edi
 - **Trigger association** via `aria-controls` / `aria-owns`, focus path, or recent trigger action (1500ms window).
 - **Retreat (do not enhance)** when unsafe: see limitations below.
 
+## Features (v2.1) — Chinese pinyin
+
+- Latin queries such as `deguo` / `dg` match Chinese labels (`德国`); full pinyin and **initials** both work.
+- Polyphones: `重庆` matches `chongqing` / `zq` / `cq`; `长沙` → `changsha` / `cs`; `厦门` → `xiamen` / `xm` / `sm`.
+- **Original-text match still wins** over pinyin (Latin-only scoring path is unchanged for non-CJK labels).
+- Offline static table (`content/pinyin-data.js`, ~8105 通用规范汉字), zero network at runtime.
+- Optional warm cache via `ListLocatorFuzzy.preparePinyin` on open/session (also lazy-builds on first query).
+
+### Regenerating pinyin data
+
+```bash
+node scripts/generate-pinyin-data.mjs --coverage=8105 --source=mozillazg
+```
+
+### Pinyin data attribution
+
+- **Source**: [mozillazg/pinyin-data](https://github.com/mozillazg/pinyin-data) (MIT License)
+- Packaged subset: 8105-character coverage (`kMandarin_8105.txt`) + merged readings from `pinyin.txt`
+- See the header of `content/pinyin-data.js` for source commit hash, generation date, and MIT license summary
+
 ## Install (Load unpacked)
 
 1. Open Chrome → `chrome://extensions`
@@ -30,7 +50,7 @@ Searchable fuzzy matching for long dropdowns: native `<select>` (v1) and non-edi
 3. Click **Load unpacked**
 4. Select this repository folder (the one that contains `manifest.json`)
 5. Open `test/demo.html` via a local static server, **or** via **file://** after enabling **Allow access to file URLs** on the extension’s details page
-6. Try the long country **`<select>`** (`ger` → Germany) and the **v2 portal ARIA** combobox (A1)
+6. Try English (`ger` → Germany), Chinese pinyin (`deguo` → 德国), and v2 ARIA demos
 
 > Tip: after code changes, click the refresh icon on the extension card, then reload the test page.
 
@@ -43,6 +63,7 @@ Searchable fuzzy matching for long dropdowns: native `<select>` (v1) and non-edi
 3. **Dynamic**: “Insert dynamic select” → enhanced without reload.
 4. **Short colors**: native only (under threshold).
 5. **Popup**: global off / site disable stops enhancement.
+6. **Chinese pinyin select**: `deguo`/`dg` → 德国; `chongqing`/`zq` → 重庆; `cs` → 长沙; `xm`/`sm` → 厦门.
 
 ### v2 ARIA
 
@@ -56,6 +77,7 @@ Searchable fuzzy matching for long dropdowns: native `<select>` (v1) and non-edi
 8. **A8 Virtual (`aria-setsize`)**: not enhanced.
 9. **A9 Re-render**: rebuilds listbox DOM; filter/HUD recover; close leaves no residual styles.
 10. **A10 Disabled options**: `aria-disabled` options excluded from match/Enter.
+11. **A11 Chinese pinyin ARIA**: type `deguo` / `dg` / `zq` without focusing an extension input; HUD shows query; options filter.
 
 ## Settings storage
 
@@ -73,10 +95,13 @@ Permissions: **`storage` only** (Manifest V3).
 ```
 manifest.json
 content/
-  fuzzy.js         # shared fuzzy score + filter
+  pinyin-data.js   # generated 8105-char pinyin table (v2.1)
+  fuzzy.js         # fuzzy + pinyin scoring
   aria-listbox.js  # v2 ARIA listbox enhancer
   overlay.js       # v1 Shadow DOM select panel
   content.js       # settings, v1 select, boots v2 controller
+scripts/
+  generate-pinyin-data.mjs
 popup/
   popup.html
   popup.css
@@ -85,11 +110,12 @@ test/
   demo.html
 docs/design/
   v2-aria-listbox.md
+  v2.1-pinyin-matching.md
 icons/
 README.md
 ```
 
-No build step — pure vanilla JS, load unpacked as-is.
+No build step for the extension itself — pure vanilla JS, load unpacked as-is. Pinyin table is pre-generated.
 
 ## Known limitations
 
@@ -100,19 +126,25 @@ No build step — pure vanilla JS, load unpacked as-is.
 - **Closed shadow DOM** cannot be inspected; only **open** shadow roots are walked.
 - **Cross-origin iframes**: restricted frames may not receive content scripts.
 - **Site toggle** uses the last hostname reported by a content script (`lastHost`).
-- **Fuzzy match** is character-subsequence based, not linguistic (no pinyin / IME segmentation).
+- **Fuzzy match** is character-subsequence based, not linguistic beyond optional pinyin.
 
 ### v2 (ARIA) — intentional retreat
 
-- **Virtualized lists** (`aria-setsize` / `aria-posinset` indicating off-screen total larger than rendered options, or high childList churn) are **not** enhanced — off-screen data cannot be searched.
-- **Editable / autocomplete comboboxes** (`input`/`textarea`/`contenteditable`, or `aria-autocomplete` other than `none`) are **not** enhanced — they already own the keyboard.
+- **Virtualized lists** (`aria-setsize` / `aria-posinset` indicating off-screen total larger than rendered options, or high childList churn) are **not** enhanced.
+- **Editable / autocomplete comboboxes** (`input`/`textarea`/`contenteditable`, or `aria-autocomplete` other than `none`) are **not** enhanced.
 - **Multiselect** listboxes (`aria-multiselectable="true"`) are **not** enhanced.
 - **Non-listbox popups** (`menu`, `tree`, `grid`, `dialog`, …) are ignored.
-- **No unique trigger association** (no controls/owns/focus/recent trigger) → no intervention.
+- **No unique trigger association** → no intervention.
 - **Closed shadow roots** are invisible to the extension.
-- **Synthetic click sequence** on Enter is not `isTrusted`; if a framework ignores it, click the filtered option with the mouse (preferred path).
-- Does **not** search data that was never rendered into the DOM.
+- **Synthetic click sequence** on Enter is not `isTrusted`; prefer mouse click on filtered options if a framework ignores synthetic events.
+
+### v2.1 (pinyin)
+
+- Not a full IME: queries are **Latin letters** (full pinyin / initials), not composed Chinese input.
+- Coverage is **8105** common characters, not full Unihan.
+- Polyphones use “any reading matches” with light variant penalties (no NLP disambiguation).
+- `ü` is stored as `v`; `u` is accepted as a lower-scoring alias for those syllables.
 
 ## License
 
-MIT
+MIT (extension code). Pinyin table redistributes a compressed subset of [mozillazg/pinyin-data](https://github.com/mozillazg/pinyin-data) under the MIT License — see `content/pinyin-data.js` header.

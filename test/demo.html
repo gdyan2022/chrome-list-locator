@@ -501,6 +501,40 @@
   </section>
 
 
+
+  <section>
+    <h2>6. Chinese pinyin select <span class="badge ok">v2.1</span></h2>
+    <p class="note">
+      Type pinyin in the search panel: <code>deguo</code>/<code>dg</code> → 德国;
+      <code>chongqing</code>/<code>zq</code> → 重庆; <code>cs</code> → 长沙; <code>xm</code>/<code>sm</code> → 厦门.
+    </p>
+    <label for="cn-places">国家 / 城市（拼音）</label>
+    <select id="cn-places" name="cn-places">
+      <option value="">— 选择 —</option>
+      <option value="中国">中国</option>
+      <option value="美国">美国</option>
+      <option value="英国">英国</option>
+      <option value="法国">法国</option>
+      <option value="德国">德国</option>
+      <option value="日本">日本</option>
+      <option value="韩国">韩国</option>
+      <option value="西班牙">西班牙</option>
+      <option value="意大利">意大利</option>
+      <option value="澳大利亚">澳大利亚</option>
+      <option value="新加坡">新加坡</option>
+      <option value="马来西亚">马来西亚</option>
+      <option value="多哥">多哥</option>
+      <option value="重庆">重庆</option>
+      <option value="长沙">长沙</option>
+      <option value="厦门">厦门</option>
+      <option value="北京">北京</option>
+      <option value="上海">上海</option>
+      <option value="广州">广州</option>
+      <option value="深圳">深圳</option>
+    </select>
+    <div class="log" id="log-cn-places">value: (none)</div>
+  </section>
+
   <div class="v2-wrap">
     <h1>v2 — ARIA combobox / listbox</h1>
     <p class="lead">Hand-written minimal ARIA widgets (no framework). Extension should enhance long non-editable listboxes and retreat on virtualized / editable / multiselect / short lists.</p>
@@ -625,6 +659,19 @@
       </div>
       <div class="log" id="log-a10">value: (none)</div>
     </section>
+
+    <section>
+      <h2 class="v2">A11. Chinese ARIA listbox pinyin <span class="badge ok">v2.1</span></h2>
+      <p class="note">Portal listbox; type Latin pinyin without focusing an input. Try <code>deguo</code>, <code>dg</code>, <code>zq</code>/<code>cq</code>.</p>
+      <div class="aria-combo" id="a11-root">
+        <button type="button" class="aria-trigger" id="a11-trigger"
+          role="combobox" aria-haspopup="listbox" aria-expanded="false"
+          aria-controls="aria-cn-listbox" aria-autocomplete="none">
+          — 选择地点 —
+        </button>
+      </div>
+      <div class="log" id="log-a11">value: (none)</div>
+    </section>
   </div>
 
   <script>
@@ -649,6 +696,7 @@
     wire("cities", "log-cities");
     wire("colors", "log-colors");
     wire("reactish", "log-reactish");
+    wire("cn-places", "log-cn-places");
 
     // Controlled-component simulation (React-style)
     (function () {
@@ -1060,6 +1108,19 @@
       listboxId: "disabled-listbox",
       logId: "log-a10",
       items: CLL_DISABLED_LIST
+    });
+
+    // A11 Chinese pinyin ARIA portal
+    makePortalCombo({
+      triggerId: "a11-trigger",
+      listboxId: "aria-cn-listbox",
+      logId: "log-a11",
+      items: [
+        "中国","美国","英国","法国","德国","日本","韩国","西班牙","意大利",
+        "澳大利亚","新加坡","马来西亚","多哥","德国联邦共和国","中华民国",
+        "重庆","长沙","厦门","北京","上海","广州","深圳","成都","杭州"
+      ],
+      traceEvents: true
     });
 
   </script>
