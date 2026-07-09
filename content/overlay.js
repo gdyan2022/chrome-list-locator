@@ -14,12 +14,35 @@
   pointer-events: none;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 13px;
-  color: #111;
+  color: #1a1d21;
   line-height: 1.4;
+  --cll-surface: rgba(255, 255, 255, 0.72);
+  --cll-text: #1a1d21;
+  --cll-text-secondary: rgba(26, 29, 33, 0.55);
+  --cll-accent: #3D63DD;
+  --cll-border: rgba(0, 0, 0, 0.08);
+  --cll-shadow: 0 8px 24px rgba(15, 18, 26, 0.14), 0 2px 6px rgba(15, 18, 26, 0.08);
+  --cll-divider: rgba(0, 0, 0, 0.06);
+  --cll-input-bg: rgba(255, 255, 255, 0.55);
+  --cll-thumb: rgba(26, 29, 33, 0.22);
 }
 /* all:initial resets display to inline, which overrides UA [hidden]{display:none} */
 :host([hidden]) {
   display: none !important;
+}
+@media (prefers-color-scheme: dark) {
+  :host {
+    color: #f2f3f5;
+    --cll-surface: rgba(32, 34, 40, 0.68);
+    --cll-text: #f2f3f5;
+    --cll-text-secondary: rgba(242, 243, 245, 0.55);
+    --cll-accent: #7C9BFF;
+    --cll-border: rgba(255, 255, 255, 0.12);
+    --cll-shadow: 0 10px 28px rgba(0, 0, 0, 0.42), 0 3px 8px rgba(0, 0, 0, 0.28);
+    --cll-divider: rgba(255, 255, 255, 0.08);
+    --cll-input-bg: rgba(255, 255, 255, 0.06);
+    --cll-thumb: rgba(242, 243, 245, 0.28);
+  }
 }
 *, *::before, *::after { box-sizing: border-box; }
 .panel {
@@ -30,31 +53,72 @@
   max-height: min(360px, calc(100vh - 16px));
   display: flex;
   flex-direction: column;
-  background: #fff;
-  border: 1px solid rgba(0,0,0,0.18);
-  border-radius: 8px;
-  box-shadow: 0 8px 28px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.08);
+  background: var(--cll-surface);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid var(--cll-border);
+  border-radius: 10px;
+  box-shadow: var(--cll-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.6);
   overflow: hidden;
+  color: var(--cll-text);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .panel {
+    background: rgba(250, 250, 251, 0.97);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .panel {
+    box-shadow: var(--cll-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .panel {
+      background: rgba(30, 32, 38, 0.97);
+    }
+  }
 }
 .search-wrap {
   flex: 0 0 auto;
-  padding: 8px;
-  border-bottom: 1px solid #e6e6e6;
-  background: #fafafa;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--cll-divider);
+}
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--cll-border);
+  border-radius: 8px;
+  background: var(--cll-input-bg);
+  transition: box-shadow 120ms ease, border-color 120ms ease;
+}
+.search-field:focus-within {
+  border-color: var(--cll-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cll-accent) 40%, transparent);
+}
+.search-icon {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  color: var(--cll-text-secondary);
+  opacity: 0.55;
+  display: block;
 }
 .search {
+  flex: 1 1 auto;
   width: 100%;
-  padding: 8px 10px;
-  border: 1px solid #c8c8c8;
-  border-radius: 6px;
+  min-width: 0;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
   outline: none;
   font: inherit;
-  background: #fff;
-  color: #111;
+  font-size: 13.5px;
+  background: transparent;
+  color: var(--cll-text);
 }
-.search:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 2px rgba(59,130,246,0.25);
+.search::placeholder {
+  color: var(--cll-text-secondary);
 }
 .list {
   flex: 1 1 auto;
@@ -64,13 +128,22 @@
   margin: 0;
   list-style: none;
 }
+.list::-webkit-scrollbar {
+  width: 6px;
+}
+.list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.list::-webkit-scrollbar-thumb {
+  background: var(--cll-thumb);
+  border-radius: 999px;
+}
 .group-label {
   padding: 6px 12px 4px;
   font-size: 11px;
   font-weight: 600;
-  color: #666;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  color: var(--cll-text-secondary);
+  letter-spacing: 0.02em;
   user-select: none;
 }
 .option {
@@ -87,26 +160,28 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.option:hover,
+.option:hover {
+  background: color-mix(in srgb, var(--cll-accent) 6%, transparent);
+}
 .option.is-active {
-  background: #e8f0fe;
-  color: #174ea6;
+  background: color-mix(in srgb, var(--cll-accent) 10%, transparent);
+  box-shadow: inset 3px 0 0 0 var(--cll-accent);
+  color: var(--cll-text);
 }
 .option.is-selected {
   font-weight: 600;
 }
 .empty {
   padding: 16px 12px;
-  color: #777;
+  color: var(--cll-text-secondary);
   text-align: center;
 }
 .footer {
   flex: 0 0 auto;
-  padding: 4px 10px 6px;
+  padding: 6px 12px 8px;
   font-size: 11px;
-  color: #888;
-  border-top: 1px solid #eee;
-  background: #fafafa;
+  color: var(--cll-text-secondary);
+  border-top: 1px solid var(--cll-divider);
 }
 `;
 
@@ -243,6 +318,16 @@
 
       const searchWrap = document.createElement("div");
       searchWrap.className = "search-wrap";
+      const searchField = document.createElement("div");
+      searchField.className = "search-field";
+      const iconWrap = document.createElement("div");
+      iconWrap.className = "search-icon";
+      iconWrap.setAttribute("aria-hidden", "true");
+      iconWrap.innerHTML =
+        '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.75"/>' +
+        '<path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>' +
+        "</svg>";
       const search = document.createElement("input");
       search.className = "search";
       search.type = "search";
@@ -250,7 +335,9 @@
       search.setAttribute("autocomplete", "off");
       search.setAttribute("spellcheck", "false");
       search.setAttribute("aria-label", "Filter options");
-      searchWrap.appendChild(search);
+      searchField.appendChild(iconWrap);
+      searchField.appendChild(search);
+      searchWrap.appendChild(searchField);
 
       const list = document.createElement("div");
       list.className = "list";

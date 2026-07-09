@@ -502,44 +502,168 @@
   pointer-events: none;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 12px;
-  color: #111;
+  color: #1a1d21;
   line-height: 1.3;
+  --cll-surface: rgba(255, 255, 255, 0.72);
+  --cll-text: #1a1d21;
+  --cll-text-secondary: rgba(26, 29, 33, 0.55);
+  --cll-accent: #3D63DD;
+  --cll-border: rgba(0, 0, 0, 0.08);
+  --cll-shadow: 0 8px 24px rgba(15, 18, 26, 0.14), 0 2px 6px rgba(15, 18, 26, 0.08);
 }
 :host([hidden]) {
   display: none !important;
 }
+@media (prefers-color-scheme: dark) {
+  :host {
+    color: #f2f3f5;
+    --cll-surface: rgba(32, 34, 40, 0.68);
+    --cll-text: #f2f3f5;
+    --cll-text-secondary: rgba(242, 243, 245, 0.55);
+    --cll-accent: #7C9BFF;
+    --cll-border: rgba(255, 255, 255, 0.12);
+    --cll-shadow: 0 10px 28px rgba(0, 0, 0, 0.42), 0 3px 8px rgba(0, 0, 0, 0.28);
+  }
+}
 .box {
   pointer-events: none;
   position: fixed;
-  min-width: 160px;
+  min-width: 200px;
   max-width: min(420px, calc(100vw - 16px));
-  padding: 6px 10px;
-  background: #111827;
-  color: #f9fafb;
-  border-radius: 6px;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.22);
+  padding: 8px 12px;
+  background: var(--cll-surface);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  color: var(--cll-text);
+  border-radius: 10px;
+  box-shadow: var(--cll-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.6);
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  border: 1px solid rgba(255,255,255,0.08);
+  gap: 4px;
+  border: 1px solid var(--cll-border);
+  opacity: 0;
+  transform: translateY(4px);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .box {
+    background: rgba(250, 250, 251, 0.97);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .box {
+    box-shadow: var(--cll-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .box {
+      background: rgba(30, 32, 38, 0.97);
+    }
+  }
+}
+.box.is-shown {
+  animation: cll-hud-in 140ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+@keyframes cll-hud-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .box {
+    opacity: 1;
+    transform: none;
+  }
+  .box.is-shown {
+    animation: none;
+  }
+  .caret {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.icon {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  color: var(--cll-text);
+  opacity: 0.55;
+  display: block;
+}
+.query-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  min-height: 1.25em;
+  overflow: hidden;
 }
 .query {
   font-weight: 600;
-  font-size: 13px;
-  min-height: 1.2em;
+  font-size: 13.5px;
+  color: var(--cll-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.query.is-empty {
+  /* query text empty; placeholder lives in meta */
+  display: none;
+}
+.caret {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 1.05em;
+  margin-left: 1px;
+  background: var(--cll-accent);
+  animation: cll-caret-blink 1s steps(1, end) infinite;
+}
+@keyframes cll-caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.count {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--cll-text-secondary);
+  letter-spacing: 0.01em;
+}
+.meta {
+  font-size: 11px;
+  color: var(--cll-text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.query.is-empty {
-  font-weight: 500;
-  color: #9ca3af;
+`;
+
+  const PAGE_ACTIVE_CSS = `
+[data-cll-aria-active="1"] {
+  box-shadow: inset 3px 0 0 0 #3D63DD !important;
 }
-.meta {
-  font-size: 11px;
-  color: #9ca3af;
+@media (prefers-color-scheme: dark) {
+  [data-cll-aria-active="1"] {
+    box-shadow: inset 3px 0 0 0 #7C9BFF !important;
+  }
 }
 `;
+
+  function ensurePageActiveStyles() {
+    try {
+      if (document.getElementById("cll-aria-active-style")) return;
+      const style = document.createElement("style");
+      style.id = "cll-aria-active-style";
+      style.textContent = PAGE_ACTIVE_CSS;
+      (document.documentElement || document.head || document.body).appendChild(style);
+    } catch (_) {
+      /* ignore */
+    }
+  }
 
   class SearchHud {
     constructor() {
@@ -550,7 +674,11 @@
       /** @type {HTMLElement|null} */
       this._queryEl = null;
       /** @type {HTMLElement|null} */
+      this._countEl = null;
+      /** @type {HTMLElement|null} */
       this._metaEl = null;
+      /** @type {boolean} */
+      this._enterAnimated = false;
     }
 
     mount() {
@@ -558,6 +686,10 @@
       if (this._host && !this._host.isConnected) {
         this._host = null;
         this._box = null;
+        this._queryEl = null;
+        this._countEl = null;
+        this._metaEl = null;
+        this._enterAnimated = false;
       }
       const host = document.createElement("div");
       host.id = HOST_ID;
@@ -569,20 +701,52 @@
       style.textContent = HUD_CSS;
       const box = document.createElement("div");
       box.className = "box";
-      const queryEl = document.createElement("div");
+
+      const row = document.createElement("div");
+      row.className = "row";
+
+      const icon = document.createElement("div");
+      icon.className = "icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.innerHTML =
+        '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.75"/>' +
+        '<path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>' +
+        "</svg>";
+
+      const queryWrap = document.createElement("div");
+      queryWrap.className = "query-wrap";
+      const queryEl = document.createElement("span");
       queryEl.className = "query is-empty";
-      queryEl.textContent = "Type to filter…";
+      queryEl.textContent = "";
+      const caret = document.createElement("span");
+      caret.className = "caret";
+      caret.setAttribute("aria-hidden", "true");
+      queryWrap.appendChild(queryEl);
+      queryWrap.appendChild(caret);
+
+      const countEl = document.createElement("div");
+      countEl.className = "count";
+      countEl.textContent = "";
+
+      row.appendChild(icon);
+      row.appendChild(queryWrap);
+      row.appendChild(countEl);
+
       const meta = document.createElement("div");
       meta.className = "meta";
-      meta.textContent = "";
-      box.appendChild(queryEl);
+      meta.textContent = "Type to filter…";
+
+      box.appendChild(row);
       box.appendChild(meta);
       shadow.appendChild(style);
       shadow.appendChild(box);
       this._host = host;
       this._box = box;
       this._queryEl = queryEl;
+      this._countEl = countEl;
       this._metaEl = meta;
+      this._enterAnimated = false;
     }
 
     /**
@@ -598,25 +762,45 @@
         return;
       }
       const box = this._box;
+      const width = Math.max(200, Math.min(rect.width, 420));
       box.style.visibility = "hidden";
       box.style.left = "0px";
       box.style.top = "0px";
-      box.style.minWidth = Math.max(160, Math.min(rect.width, 420)) + "px";
-      const bh = box.offsetHeight || 40;
+      box.style.width = Math.round(width) + "px";
+      box.style.minWidth = Math.round(width) + "px";
+      const bh = box.offsetHeight || 44;
       const margin = 8;
-      const gap = 4;
+      const gap = 6;
       let top = rect.top - gap - bh;
       let left = rect.left;
-      // Prefer above; if not enough room, overlay listbox top
+      let below = false;
+      // Prefer above; if not enough room, dock below listbox top edge (mirror gap)
       if (top < margin) {
-        top = rect.top + 2;
+        top = rect.top + gap;
+        below = true;
+        // If still tight, clamp into viewport
+        if (top + bh + margin > window.innerHeight) {
+          top = Math.max(margin, window.innerHeight - bh - margin);
+        }
       }
       top = Math.max(margin, Math.min(top, window.innerHeight - bh - margin));
-      left = Math.max(margin, Math.min(left, window.innerWidth - (box.offsetWidth || 200) - margin));
+      left = Math.max(margin, Math.min(left, window.innerWidth - width - margin));
+      // Prefer exact listbox left edge when it fits
+      if (rect.left >= margin && rect.left + width <= window.innerWidth - margin) {
+        left = rect.left;
+      }
       box.style.left = Math.round(left) + "px";
       box.style.top = Math.round(top) + "px";
+      box.dataset.placement = below ? "below" : "above";
       box.style.visibility = "visible";
       if (this._host) this._host.hidden = false;
+      if (!this._enterAnimated) {
+        box.classList.remove("is-shown");
+        // Restart enter animation
+        void box.offsetWidth;
+        box.classList.add("is-shown");
+        this._enterAnimated = true;
+      }
     }
 
     /**
@@ -626,17 +810,22 @@
      */
     setQuery(query, visibleCount, totalCount) {
       this.mount();
-      if (!this._queryEl || !this._metaEl) return;
-      if (!query) {
-        this._queryEl.textContent = "Type to filter…";
+      if (!this._queryEl || !this._metaEl || !this._countEl) return;
+      const q = String(query || "");
+      if (!q) {
+        this._queryEl.textContent = "";
         this._queryEl.classList.add("is-empty");
+        this._metaEl.textContent = "Type to filter…";
       } else {
-        this._queryEl.textContent = query;
+        this._queryEl.textContent = q;
         this._queryEl.classList.remove("is-empty");
+        if (visibleCount === 0) {
+          this._metaEl.textContent = "No matches — Backspace to edit";
+        } else {
+          this._metaEl.textContent = "↵ select · esc close";
+        }
       }
-      this._metaEl.textContent =
-        (query ? visibleCount + " of " + totalCount : totalCount + " options") +
-        " · Esc closes list";
+      this._countEl.textContent = String(visibleCount) + "/" + String(totalCount);
     }
 
     destroy() {
@@ -646,7 +835,9 @@
       this._host = null;
       this._box = null;
       this._queryEl = null;
+      this._countEl = null;
       this._metaEl = null;
+      this._enterAnimated = false;
     }
   }
 
@@ -830,8 +1021,10 @@
     }
 
     updateActiveVisual() {
+      ensurePageActiveStyles();
       for (const opt of this.options) {
         clearActiveMarker(opt.el);
+        // Clear legacy outline marker if any residual remains
         try {
           if (opt.el.style && opt.el.style.outline) opt.el.style.outline = "";
         } catch (_) {
@@ -841,13 +1034,7 @@
       if (this.activeIndex < 0 || !this.visibleOptions[this.activeIndex]) return;
       const el = this.visibleOptions[this.activeIndex].el;
       el.setAttribute(ACTIVE_ATTR, "1");
-      // Mild visual hint without fighting framework styles too hard
       if (this.query) {
-        try {
-          el.style.outline = "2px solid #3b82f6";
-        } catch (_) {
-          /* ignore */
-        }
         dispatchMousemove(el);
       }
     }
