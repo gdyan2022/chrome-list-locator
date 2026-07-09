@@ -145,11 +145,21 @@
     const children = select.children;
     let optionIndex = 0;
 
+    function isOptionDisabled(opt) {
+      // Prefer :disabled so <optgroup disabled> descendants are excluded too.
+      try {
+        if (typeof opt.matches === "function") return opt.matches(":disabled");
+      } catch (_) {
+        /* ignore */
+      }
+      return !!(opt.disabled || (opt.parentElement && opt.parentElement.disabled));
+    }
+
     function pushOption(opt, group) {
       out.push({
         value: opt.value,
         label: (opt.label || opt.textContent || opt.value || "").trim(),
-        disabled: !!opt.disabled,
+        disabled: isOptionDisabled(opt),
         group: group,
         selected: !!opt.selected,
         optionIndex: optionIndex++,
@@ -178,7 +188,7 @@
         out.push({
           value: opt.value,
           label: (opt.label || opt.text || opt.value || "").trim(),
-          disabled: !!opt.disabled,
+          disabled: isOptionDisabled(opt),
           group: opt.parentElement && opt.parentElement.tagName === "OPTGROUP"
             ? opt.parentElement.label || null
             : null,

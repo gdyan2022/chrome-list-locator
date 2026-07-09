@@ -332,7 +332,7 @@
 
   <section>
     <h2>2. Optgroup list <span class="badge">grouped</span></h2>
-    <p class="note">Groups should appear as section labels in the panel. Disabled option is skipped.</p>
+    <p class="note">Groups should appear as section labels in the panel. Disabled options and a fully disabled optgroup (Oceania) must not appear.</p>
     <label for="cities">City</label>
     <select id="cities" name="cities">
       <option value="">— Select a city —</option>
@@ -374,6 +374,11 @@
         <option value="bogota">Bogotá</option>
         <option value="santiago">Santiago</option>
         <option value="chicago" disabled>Chicago (disabled)</option>
+      </optgroup>
+      <optgroup label="Oceania (disabled group)" disabled>
+        <option value="sydney">Sydney</option>
+        <option value="melbourne">Melbourne</option>
+        <option value="auckland">Auckland</option>
       </optgroup>
     </select>
     <div class="log" id="log-cities">value: (none)</div>

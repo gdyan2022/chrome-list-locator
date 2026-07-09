@@ -17,6 +17,10 @@
   color: #111;
   line-height: 1.4;
 }
+/* all:initial resets display to inline, which overrides UA [hidden]{display:none} */
+:host([hidden]) {
+  display: none !important;
+}
 *, *::before, *::after { box-sizing: border-box; }
 .panel {
   pointer-events: auto;
