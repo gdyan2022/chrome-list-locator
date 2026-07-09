@@ -73,6 +73,75 @@
     }
     button:hover { background: #e2e8f0; }
     code { font-size: 0.9em; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+  
+    h2.v2 { margin-top: 0; }
+    .v2-wrap { margin-top: 28px; padding-top: 8px; border-top: 2px solid #cbd5e1; }
+    .v2-wrap > h1 { font-size: 1.35rem; }
+    .aria-combo {
+      position: relative;
+      max-width: 420px;
+    }
+    .aria-trigger {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 14px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+      font: inherit;
+    }
+    .aria-trigger[aria-expanded="true"] {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37,99,235,0.2);
+    }
+    .aria-listbox {
+      margin: 4px 0 0;
+      padding: 4px 0;
+      list-style: none;
+      max-height: 260px;
+      overflow: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      z-index: 20;
+    }
+    .aria-listbox[data-portal="1"] {
+      position: fixed;
+    }
+    .aria-listbox .opt {
+      padding: 7px 12px;
+      cursor: pointer;
+    }
+    .aria-listbox .opt[aria-selected="true"] {
+      background: #e8f0fe;
+      font-weight: 600;
+    }
+    .aria-listbox .opt[aria-disabled="true"] {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .aria-listbox .opt:hover:not([aria-disabled="true"]) {
+      background: #f1f5f9;
+    }
+    .inline-popup-root { position: relative; max-width: 420px; }
+    .inline-popup-root .aria-listbox {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+    }
+    input.aria-input {
+      width: 100%;
+      max-width: 420px;
+      padding: 8px 10px;
+      font-size: 14px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+    }
+
   </style>
 </head>
 <body>
@@ -431,6 +500,133 @@
     <div class="log" id="log-reactish">value: (none)</div>
   </section>
 
+
+  <div class="v2-wrap">
+    <h1>v2 — ARIA combobox / listbox</h1>
+    <p class="lead">Hand-written minimal ARIA widgets (no framework). Extension should enhance long non-editable listboxes and retreat on virtualized / editable / multiselect / short lists.</p>
+
+    <section>
+      <h2 class="v2">A1. Portal ARIA combobox <span class="badge">200+ options</span></h2>
+      <p class="note">Click trigger → type <code>ger</code> → click Germany. HUD appears; list filters on original options; selection closes popup.</p>
+      <div class="aria-combo" id="a1-root">
+        <button type="button" class="aria-trigger" id="a1-trigger"
+          role="combobox" aria-haspopup="listbox" aria-expanded="false"
+          aria-controls="countries-listbox" aria-autocomplete="none">
+          — Select a country —
+        </button>
+      </div>
+      <div class="log" id="log-a1">value: (none)</div>
+    </section>
+
+    <section>
+      <h2 class="v2">A2. Keyboard Enter select <span class="badge">same portal</span></h2>
+      <p class="note">Open A1, type <code>tai</code>, ArrowDown / Enter. Log should show click from the dispatched sequence.</p>
+      <p class="note">Uses the same widget as A1 (log shared).</p>
+    </section>
+
+    <section>
+      <h2 class="v2">A3. aria-owns association <span class="badge">portal</span></h2>
+      <p class="note">Trigger uses <code>aria-owns</code> instead of <code>aria-controls</code>.</p>
+      <div class="aria-combo" id="a3-root">
+        <button type="button" class="aria-trigger" id="a3-trigger"
+          role="combobox" aria-haspopup="listbox" aria-expanded="false"
+          aria-owns="owns-listbox" aria-autocomplete="none">
+          — Select (aria-owns) —
+        </button>
+      </div>
+      <div class="log" id="log-a3">value: (none)</div>
+    </section>
+
+    <section>
+      <h2 class="v2">A4. Inline popup <span class="badge">descendant listbox</span></h2>
+      <p class="note">Listbox is a descendant of the combobox container (no portal). Focus-path association.</p>
+      <div class="inline-popup-root" id="a4-root">
+        <button type="button" class="aria-trigger" id="a4-trigger"
+          role="combobox" aria-haspopup="listbox" aria-expanded="false"
+          aria-controls="inline-listbox" aria-autocomplete="none">
+          — Select city —
+        </button>
+        <ul id="inline-listbox" class="aria-listbox" role="listbox" hidden></ul>
+      </div>
+      <div class="log" id="log-a4">value: (none)</div>
+    </section>
+
+    <section>
+      <h2 class="v2">A5. Threshold retreat <span class="badge warn">5 options</span></h2>
+      <p class="note">Should NOT show HUD or <code>data-cll-aria-enhanced</code>.</p>
+      <div class="aria-combo" id="a5-root">
+        <button type="button" class="aria-trigger" id="a5-trigger"
+          role="combobox" aria-haspopup="listbox" aria-expanded="false"
+          aria-controls="short-listbox" aria-autocomplete="none">
+          — Short list —
+        </button>
+      </div>
+      <div class="log" id="log-a5">value: (none)</div>
+    </section>
+
+    <section>
+      <h2 class="v2">A6. Editable autocomplete retreat <span class="badge warn">input combobox</span></h2>
+      <p class="note">Extension must not intercept typing or show HUD.</p>
+      <input id="a6-input" class="aria-input" role="combobox"
+        aria-autocomplete="list" aria-expanded="false" aria-controls="a6-listbox"
+        aria-haspopup="listbox" placeholder="Type to filter (built-in)…" autocomplete="off" />
+      <ul id="a6-listbox" class="aria-listbox" role="listbox" hidden style="max-width:420px"></ul>
+      <div class="log" id="log-a6">value: (none)</div>
+    </section>
+
+    <section>
+      <h2 class="v2">A7. Multiselect retreat <span class="badge warn">aria-multiselectable</span></h2>
+      <p class="note">Must not enhance.</p>
+      <div class="aria-combo" id="a7-root">
+        <button type="button" class="aria-trigger" id="a7-trigger"
+          role="combobox" aria-haspopup="listbox" aria-expanded="false"
+          aria-controls="multi-listbox" aria-autocomplete="none">
+          — Multi select —
+        </button>
+      </div>
+      <div class="log" id="log-a7">value: (none)</div>
+    </section>
+
+    <section>
+      <h2 class="v2">A8. Virtualized retreat <span class="badge warn">aria-setsize=1000</span></h2>
+      <p class="note">Only 20 rendered options with setsize/posinset. Must not enhance; scroll churn must not attach.</p>
+      <div class="aria-combo" id="a8-root">
+        <button type="button" class="aria-trigger" id="a8-trigger"
+          role="combobox" aria-haspopup="listbox" aria-expanded="false"
+          aria-controls="virtual-listbox" aria-autocomplete="none">
+          — Virtual list —
+        </button>
+      </div>
+      <div class="log" id="log-a8">value: (none)</div>
+    </section>
+
+    <section>
+      <h2 class="v2">A9. Re-render robustness <span class="badge">rebuild DOM</span></h2>
+      <p class="note">Each keydown rebuilds listbox DOM (same id / aria-controls). Query should continue; no leftover styles after close.</p>
+      <div class="aria-combo" id="a9-root">
+        <button type="button" class="aria-trigger" id="a9-trigger"
+          role="combobox" aria-haspopup="listbox" aria-expanded="false"
+          aria-controls="rerender-listbox" aria-autocomplete="none">
+          — Re-render list —
+        </button>
+      </div>
+      <div class="log" id="log-a9">value: (none)</div>
+    </section>
+
+    <section>
+      <h2 class="v2">A10. Disabled options <span class="badge">aria-disabled</span></h2>
+      <p class="note">Disabled options must not match filter or be Enter-selected.</p>
+      <div class="aria-combo" id="a10-root">
+        <button type="button" class="aria-trigger" id="a10-trigger"
+          role="combobox" aria-haspopup="listbox" aria-expanded="false"
+          aria-controls="disabled-listbox" aria-autocomplete="none">
+          — With disabled —
+        </button>
+      </div>
+      <div class="log" id="log-a10">value: (none)</div>
+    </section>
+  </div>
+
   <script>
     function wire(id, logId) {
       const el = document.getElementById(id);
@@ -495,6 +691,377 @@
       mount.appendChild(select);
       wire("dynamic-select", "log-dynamic");
     });
+  
+    // ----- v2 ARIA demos -----
+    const CLL_COUNTRIES = ['Afghanistan', 'Albania', 'Algeria', 'Andorra', 'Angola', 'Antigua and Barbuda', 'Argentina', 'Armenia', 'Australia', 'Austria', 'Azerbaijan', 'Bahamas', 'Bahrain', 'Bangladesh', 'Barbados', 'Belarus', 'Belgium', 'Belize', 'Benin', 'Bhutan', 'Bolivia', 'Bosnia and Herzegovina', 'Botswana', 'Brazil', 'Brunei', 'Bulgaria', 'Burkina Faso', 'Burundi', 'Cabo Verde', 'Cambodia', 'Cameroon', 'Canada', 'Central African Republic', 'Chad', 'Chile', 'China', 'Colombia', 'Comoros', 'Congo (Congo-Brazzaville)', 'Costa Rica', 'Croatia', 'Cuba', 'Cyprus', 'Czechia', 'Democratic Republic of the Congo', 'Denmark', 'Djibouti', 'Dominica', 'Dominican Republic', 'Ecuador', 'Egypt', 'El Salvador', 'Equatorial Guinea', 'Eritrea', 'Estonia', 'Eswatini', 'Ethiopia', 'Fiji', 'Finland', 'France', 'Gabon', 'Gambia', 'Georgia', 'Germany', 'Ghana', 'Greece', 'Grenada', 'Guatemala', 'Guinea', 'Guinea-Bissau', 'Guyana', 'Haiti', 'Holy See', 'Honduras', 'Hungary', 'Iceland', 'India', 'Indonesia', 'Iran', 'Iraq', 'Ireland', 'Israel', 'Italy', 'Jamaica', 'Japan', 'Jordan', 'Kazakhstan', 'Kenya', 'Kiribati', 'Kuwait', 'Kyrgyzstan', 'Laos', 'Latvia', 'Lebanon', 'Lesotho', 'Liberia', 'Libya', 'Liechtenstein', 'Lithuania', 'Luxembourg', 'Madagascar', 'Malawi', 'Malaysia', 'Maldives', 'Mali', 'Malta', 'Marshall Islands', 'Mauritania', 'Mauritius', 'Mexico', 'Micronesia', 'Moldova', 'Monaco', 'Mongolia', 'Montenegro', 'Morocco', 'Mozambique', 'Myanmar', 'Namibia', 'Nauru', 'Nepal', 'Netherlands', 'New Zealand', 'Nicaragua', 'Niger', 'Nigeria', 'North Korea', 'North Macedonia', 'Norway', 'Oman', 'Pakistan', 'Palau', 'Palestine State', 'Panama', 'Papua New Guinea', 'Paraguay', 'Peru', 'Philippines', 'Poland', 'Portugal', 'Qatar', 'Romania', 'Russia', 'Rwanda', 'Saint Kitts and Nevis', 'Saint Lucia', 'Saint Vincent and the Grenadines', 'Samoa', 'San Marino', 'Sao Tome and Principe', 'Saudi Arabia', 'Senegal', 'Serbia', 'Seychelles', 'Sierra Leone', 'Singapore', 'Slovakia', 'Slovenia', 'Solomon Islands', 'Somalia', 'South Africa', 'South Korea', 'South Sudan', 'Spain', 'Sri Lanka', 'Sudan', 'Suriname', 'Sweden', 'Switzerland', 'Syria', 'Tajikistan', 'Tanzania', 'Thailand', 'Timor-Leste', 'Togo', 'Tonga', 'Trinidad and Tobago', 'Tunisia', 'Turkey', 'Turkmenistan', 'Tuvalu', 'Uganda', 'Ukraine', 'United Arab Emirates', 'United Kingdom', 'United States of America', 'Uruguay', 'Uzbekistan', 'Vanuatu', 'Venezuela', 'Vietnam', 'Yemen', 'Zambia', 'Zimbabwe', 'Åland Islands', 'American Samoa', 'Anguilla', 'Aruba', 'Bermuda', 'Cayman Islands', 'Cook Islands', 'Curaçao', 'Falkland Islands', 'Faroe Islands', 'French Guiana', 'French Polynesia', 'Gibraltar', 'Greenland', 'Guadeloupe', 'Guam', 'Guernsey', 'Hong Kong', 'Isle of Man', 'Jersey', 'Macao', 'Martinique', 'Mayotte', 'Montserrat', 'New Caledonia', 'Niue', 'Northern Mariana Islands', 'Pitcairn', 'Puerto Rico', 'Réunion', 'Saint Barthélemy', 'Saint Helena', 'Saint Martin', 'Saint Pierre and Miquelon', 'Sint Maarten', 'Taiwan', 'Tokelau', 'Turks and Caicos Islands', 'U.S. Virgin Islands', 'Wallis and Futuna', 'Western Sahara'];
+    const CLL_CITIES = ["Berlin","Paris","Rome","Madrid","Lisbon","Vienna","Prague","Warsaw","Athens","Oslo","Stockholm","Helsinki","Tokyo","Seoul","Beijing","Shanghai","Singapore","Bangkok","Delhi","Mumbai","Dubai","Taipei","Hong Kong","New York","Los Angeles","Toronto","Mexico City","São Paulo","Buenos Aires","Lima"];
+    const CLL_SHORT = ["Red","Green","Blue","Yellow","Purple"];
+    const CLL_MULTI = ["Alpha","Bravo","Charlie","Delta","Echo","Foxtrot","Golf","Hotel","India","Juliet","Kilo","Lima"];
+    const CLL_DISABLED_LIST = [
+      { label: "Enabled Alpha", disabled: false },
+      { label: "Disabled Beta", disabled: true },
+      { label: "Enabled Gamma", disabled: false },
+      { label: "Disabled Delta", disabled: true },
+      { label: "Enabled Epsilon", disabled: false },
+      { label: "Enabled Zeta", disabled: false },
+      { label: "Germany", disabled: false },
+      { label: "Disabled Germany Clone", disabled: true },
+      { label: "Taiwan", disabled: false },
+      { label: "Enabled Theta", disabled: false },
+      { label: "Enabled Iota", disabled: false },
+      { label: "Enabled Kappa", disabled: false }
+    ];
+
+    function setLog(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function optionEnhancedFlag(listbox) {
+      return listbox && listbox.getAttribute("data-cll-aria-enhanced") === "1" ? "yes" : "no";
+    }
+
+    function fillOptions(ul, items, opts) {
+      opts = opts || {};
+      ul.textContent = "";
+      items.forEach((item, i) => {
+        const li = document.createElement("li");
+        li.className = "opt";
+        li.setAttribute("role", "option");
+        if (typeof item === "string") {
+          li.textContent = item;
+          li.dataset.value = item;
+        } else {
+          li.textContent = item.label;
+          li.dataset.value = item.label;
+          if (item.disabled) li.setAttribute("aria-disabled", "true");
+        }
+        if (opts.setsize) {
+          li.setAttribute("aria-setsize", String(opts.setsize));
+          li.setAttribute("aria-posinset", String((opts.posBase || 1) + i));
+        }
+        li.setAttribute("aria-selected", "false");
+        li.addEventListener("click", (e) => {
+          if (li.getAttribute("aria-disabled") === "true") {
+            e.stopPropagation();
+            return;
+          }
+          if (opts.onSelect) opts.onSelect(li, e);
+        });
+        // Log event sequence for A2 verification
+        ["pointerdown","mousedown","pointerup","mouseup","click"].forEach((type) => {
+          li.addEventListener(type, (e) => {
+            if (opts.onEvent) opts.onEvent(type, li, e);
+          });
+        });
+        ul.appendChild(li);
+      });
+    }
+
+    function positionPortal(listbox, trigger) {
+      const r = trigger.getBoundingClientRect();
+      listbox.style.left = Math.round(r.left) + "px";
+      listbox.style.top = Math.round(r.bottom + 4) + "px";
+      listbox.style.width = Math.round(r.width) + "px";
+      listbox.setAttribute("data-portal", "1");
+    }
+
+    function makePortalCombo(cfg) {
+      const trigger = document.getElementById(cfg.triggerId);
+      const logId = cfg.logId;
+      let listbox = null;
+      let selected = "";
+      let eventTrace = [];
+
+      function close() {
+        if (listbox && listbox.parentNode) listbox.parentNode.removeChild(listbox);
+        listbox = null;
+        trigger.setAttribute("aria-expanded", "false");
+      }
+
+      function open() {
+        close();
+        listbox = document.createElement("ul");
+        listbox.id = cfg.listboxId;
+        listbox.className = "aria-listbox";
+        listbox.setAttribute("role", "listbox");
+        if (cfg.multiselect) listbox.setAttribute("aria-multiselectable", "true");
+        document.body.appendChild(listbox);
+        positionPortal(listbox, trigger);
+        trigger.setAttribute("aria-expanded", "true");
+        eventTrace = [];
+        fillOptions(listbox, cfg.items, {
+          setsize: cfg.setsize,
+          posBase: cfg.posBase,
+          onEvent: (type, li) => {
+            if (cfg.traceEvents) {
+              eventTrace.push(type + ":" + li.dataset.value);
+              if (type === "click") {
+                setLog(logId,
+                  "selected: " + JSON.stringify(selected) +
+                  "\nevents: " + eventTrace.join(" → ") +
+                  "\nenhanced: " + optionEnhancedFlag(listbox));
+              }
+            }
+          },
+          onSelect: (li) => {
+            if (cfg.multiselect) {
+              const on = li.getAttribute("aria-selected") === "true";
+              li.setAttribute("aria-selected", on ? "false" : "true");
+              const all = Array.from(listbox.querySelectorAll('[aria-selected="true"]')).map(x => x.dataset.value);
+              selected = all.join(", ");
+              setLog(logId, "selected: " + JSON.stringify(selected) + "\nenhanced: " + optionEnhancedFlag(listbox));
+              return;
+            }
+            selected = li.dataset.value;
+            trigger.textContent = selected;
+            setLog(logId,
+              "selected: " + JSON.stringify(selected) +
+              (cfg.traceEvents ? "\nevents: " + eventTrace.join(" → ") : "") +
+              "\nenhanced: " + optionEnhancedFlag(listbox));
+            close();
+          }
+        });
+        // virtual scroll: replace children on scroll
+        if (cfg.virtual) {
+          let offset = 0;
+          listbox.addEventListener("scroll", () => {
+            offset = (offset + 5) % 200;
+            const windowItems = [];
+            for (let i = 0; i < 20; i++) {
+              windowItems.push("Item " + (offset + i + 1));
+            }
+            fillOptions(listbox, windowItems, {
+              setsize: 1000,
+              posBase: offset + 1,
+              onSelect: () => {}
+            });
+            setLog(logId, "virtual window offset=" + offset + "\nenhanced: " + optionEnhancedFlag(listbox));
+          });
+        }
+        setLog(logId, "opened\nenhanced: " + optionEnhancedFlag(listbox) +
+          "\n(check again after a tick for enhancer attach)");
+        requestAnimationFrame(() => {
+          setLog(logId, "opened\nenhanced: " + optionEnhancedFlag(listbox) +
+            (selected ? "\nlast: " + selected : ""));
+        });
+      }
+
+      trigger.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (trigger.getAttribute("aria-expanded") === "true") close();
+        else open();
+      });
+      document.addEventListener("pointerdown", (e) => {
+        if (!listbox) return;
+        if (e.target === trigger || trigger.contains(e.target)) return;
+        if (listbox.contains(e.target)) return;
+        close();
+      });
+      return { open, close, getListbox: () => listbox };
+    }
+
+    // A1 / A2 portal countries
+    makePortalCombo({
+      triggerId: "a1-trigger",
+      listboxId: "countries-listbox",
+      logId: "log-a1",
+      items: CLL_COUNTRIES,
+      traceEvents: true
+    });
+
+    // A3 aria-owns
+    makePortalCombo({
+      triggerId: "a3-trigger",
+      listboxId: "owns-listbox",
+      logId: "log-a3",
+      items: CLL_COUNTRIES.slice(0, 120)
+    });
+
+    // A4 inline
+    (function () {
+      const trigger = document.getElementById("a4-trigger");
+      const listbox = document.getElementById("inline-listbox");
+      let selected = "";
+      fillOptions(listbox, CLL_CITIES, {
+        onSelect: (li) => {
+          selected = li.dataset.value;
+          trigger.textContent = selected;
+          listbox.hidden = true;
+          trigger.setAttribute("aria-expanded", "false");
+          setLog("log-a4", "selected: " + JSON.stringify(selected) + "\nenhanced: " + optionEnhancedFlag(listbox));
+        }
+      });
+      trigger.addEventListener("click", () => {
+        const open = trigger.getAttribute("aria-expanded") === "true";
+        if (open) {
+          listbox.hidden = true;
+          trigger.setAttribute("aria-expanded", "false");
+        } else {
+          listbox.hidden = false;
+          trigger.setAttribute("aria-expanded", "true");
+          requestAnimationFrame(() => {
+            setLog("log-a4", "opened\nenhanced: " + optionEnhancedFlag(listbox));
+          });
+        }
+      });
+      document.addEventListener("pointerdown", (e) => {
+        if (trigger.contains(e.target) || listbox.contains(e.target)) return;
+        listbox.hidden = true;
+        trigger.setAttribute("aria-expanded", "false");
+      });
+    })();
+
+    // A5 short
+    makePortalCombo({
+      triggerId: "a5-trigger",
+      listboxId: "short-listbox",
+      logId: "log-a5",
+      items: CLL_SHORT
+    });
+
+    // A6 editable autocomplete (built-in filter)
+    (function () {
+      const input = document.getElementById("a6-input");
+      const listbox = document.getElementById("a6-listbox");
+      const items = CLL_COUNTRIES.slice(0, 40);
+      function render(filter) {
+        const q = (filter || "").toLowerCase();
+        const filtered = q ? items.filter(x => x.toLowerCase().includes(q)) : items;
+        fillOptions(listbox, filtered, {
+          onSelect: (li) => {
+            input.value = li.dataset.value;
+            listbox.hidden = true;
+            input.setAttribute("aria-expanded", "false");
+            setLog("log-a6", "selected: " + JSON.stringify(input.value) +
+              "\nenhanced: " + optionEnhancedFlag(listbox) + " (should stay no)");
+          }
+        });
+      }
+      input.addEventListener("focus", () => {
+        listbox.hidden = false;
+        input.setAttribute("aria-expanded", "true");
+        render(input.value);
+        requestAnimationFrame(() => {
+          setLog("log-a6", "opened\nenhanced: " + optionEnhancedFlag(listbox) + " (expect no)");
+        });
+      });
+      input.addEventListener("input", () => {
+        listbox.hidden = false;
+        input.setAttribute("aria-expanded", "true");
+        render(input.value);
+        setLog("log-a6", "query: " + JSON.stringify(input.value) +
+          "\nenhanced: " + optionEnhancedFlag(listbox) + " (expect no)");
+      });
+      document.addEventListener("pointerdown", (e) => {
+        if (e.target === input || listbox.contains(e.target)) return;
+        listbox.hidden = true;
+        input.setAttribute("aria-expanded", "false");
+      });
+    })();
+
+    // A7 multi
+    makePortalCombo({
+      triggerId: "a7-trigger",
+      listboxId: "multi-listbox",
+      logId: "log-a7",
+      items: CLL_MULTI,
+      multiselect: true
+    });
+
+    // A8 virtual
+    (function () {
+      const items = [];
+      for (let i = 0; i < 20; i++) items.push("Item " + (i + 1));
+      makePortalCombo({
+        triggerId: "a8-trigger",
+        listboxId: "virtual-listbox",
+        logId: "log-a8",
+        items: items,
+        setsize: 1000,
+        posBase: 1,
+        virtual: true
+      });
+    })();
+
+    // A9 re-render on keydown
+    (function () {
+      const trigger = document.getElementById("a9-trigger");
+      let listbox = null;
+      let selected = "";
+      let rebuildCount = 0;
+
+      function buildList(preserveScroll) {
+        const scrollTop = listbox ? listbox.scrollTop : 0;
+        if (listbox && listbox.parentNode) listbox.parentNode.removeChild(listbox);
+        listbox = document.createElement("ul");
+        listbox.id = "rerender-listbox";
+        listbox.className = "aria-listbox";
+        listbox.setAttribute("role", "listbox");
+        document.body.appendChild(listbox);
+        positionPortal(listbox, trigger);
+        fillOptions(listbox, CLL_COUNTRIES.slice(0, 150), {
+          onSelect: (li) => {
+            selected = li.dataset.value;
+            trigger.textContent = selected;
+            close();
+            setLog("log-a9", "selected: " + JSON.stringify(selected) +
+              "\nrebuilds: " + rebuildCount);
+          }
+        });
+        if (preserveScroll) listbox.scrollTop = scrollTop;
+        rebuildCount += 1;
+      }
+
+      function close() {
+        if (listbox && listbox.parentNode) listbox.parentNode.removeChild(listbox);
+        listbox = null;
+        trigger.setAttribute("aria-expanded", "false");
+      }
+
+      function open() {
+        trigger.setAttribute("aria-expanded", "true");
+        buildList(false);
+        setLog("log-a9", "opened rebuilds=" + rebuildCount +
+          "\nenhanced: " + optionEnhancedFlag(listbox));
+      }
+
+      trigger.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (trigger.getAttribute("aria-expanded") === "true") close();
+        else open();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (trigger.getAttribute("aria-expanded") !== "true") return;
+        if (e.key === "Escape") return;
+        // Rebuild listbox DOM after each character-ish key (simulate framework re-render)
+        if (e.key.length === 1 || e.key === "Backspace") {
+          requestAnimationFrame(() => {
+            if (trigger.getAttribute("aria-expanded") !== "true") return;
+            buildList(true);
+            setLog("log-a9", "rebuilt #" + rebuildCount +
+              "\nenhanced: " + optionEnhancedFlag(listbox) +
+              "\n(query should still filter via extension)");
+          });
+        }
+      }, true);
+
+      document.addEventListener("pointerdown", (e) => {
+        if (!listbox) return;
+        if (e.target === trigger || listbox.contains(e.target)) return;
+        close();
+      });
+    })();
+
+    // A10 disabled options
+    makePortalCombo({
+      triggerId: "a10-trigger",
+      listboxId: "disabled-listbox",
+      logId: "log-a10",
+      items: CLL_DISABLED_LIST
+    });
+
   </script>
 </body>
 </html>

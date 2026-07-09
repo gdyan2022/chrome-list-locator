@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Chrome List Locator",
-  "version": "1.0.0",
-  "description": "Searchable fuzzy-match panel for long native <select> dropdowns.",
+  "version": "2.0.0",
+  "description": "Searchable fuzzy-match for long native <select> and ARIA combobox/listbox dropdowns.",
   "permissions": ["storage"],
   "action": {
     "default_popup": "popup/popup.html",
@@ -13,6 +13,7 @@
       "matches": ["<all_urls>"],
       "js": [
         "content/fuzzy.js",
+        "content/aria-listbox.js",
         "content/overlay.js",
         "content/content.js"
       ],

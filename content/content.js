@@ -23,6 +23,9 @@
   /** @type {InstanceType<typeof globalThis.ListLocatorOverlay>|null} */
   let overlay = null;
 
+  /** @type {{ refreshSettings: () => void, destroyActiveSessions?: () => void }|null} */
+  let ariaListboxController = null;
+
   /** @type {WeakSet<HTMLSelectElement>} */
   const tracked = new WeakSet();
 
@@ -458,6 +461,7 @@
       overlay.close({ silent: true });
     }
     scanRoot(document);
+    if (ariaListboxController) ariaListboxController.refreshSettings();
   }
 
   // ---------------------------------------------------------------------------
@@ -540,6 +544,13 @@
     publishHost();
     scanRoot(document);
     observe(document.documentElement || document);
+    if (globalThis.ListLocatorAriaListbox) {
+      ariaListboxController = globalThis.ListLocatorAriaListbox.init({
+        getSettings: () => settings,
+        isGloballyActive,
+        getThreshold: () => settings.threshold,
+      });
+    }
 
     // Catch late open-shadow attachments via periodic light scan (cheap)
     // only when document is visible
@@ -560,6 +571,9 @@
       () => {
         clearInterval(interval);
         if (overlay) overlay.destroy();
+        if (ariaListboxController && ariaListboxController.destroyActiveSessions) {
+          ariaListboxController.destroyActiveSessions();
+        }
       },
       { once: true }
     );
