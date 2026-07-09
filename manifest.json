@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Chrome List Locator",
-  "version": "2.1.0",
-  "description": "Searchable fuzzy-match for long native <select> and ARIA combobox/listbox dropdowns, with Chinese pinyin.",
+  "version": "3.0.0",
+  "description": "Searchable fuzzy/pinyin matching for long native select and ARIA listbox dropdowns. Chrome extension + userscript dual channel.",
   "permissions": ["storage"],
   "action": {
     "default_popup": "popup/popup.html",
@@ -16,7 +16,10 @@
         "content/fuzzy.js",
         "content/aria-listbox.js",
         "content/overlay.js",
-        "content/content.js"
+        "content/settings-schema.js",
+        "content/settings-store-chrome.js",
+        "content/content-core.js",
+        "content/ext-bootstrap.js"
       ],
       "run_at": "document_idle",
       "all_frames": true
