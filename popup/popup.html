@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chrome List Locator</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <h1>List Locator</h1>
+      <p class="sub">Searchable panels for long &lt;select&gt; lists</p>
+    </header>
+
+    <main>
+      <label class="row switch-row">
+        <span>Enable extension</span>
+        <input type="checkbox" id="enabled" checked />
+      </label>
+
+      <label class="row switch-row">
+        <span id="siteLabel">Disable on this site</span>
+        <input type="checkbox" id="disableSite" />
+      </label>
+      <p class="hint" id="hostHint">—</p>
+
+      <label class="row field-row">
+        <span>Min options to enhance</span>
+        <input type="number" id="threshold" min="1" max="9999" step="1" value="10" />
+      </label>
+      <p class="hint">Selects with fewer options keep native behavior.</p>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
