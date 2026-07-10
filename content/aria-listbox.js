@@ -443,7 +443,8 @@
   }
 
   function dispatchMouseSequence(el) {
-    const init = { bubbles: true, cancelable: true, composed: true, button: 0, view: window };
+    // Omit view: sandboxed userscript window is a proxy and fails UIEventInit conversion.
+    const init = { bubbles: true, cancelable: true, composed: true, button: 0 };
     try {
       el.dispatchEvent(
         new PointerEvent("pointerdown", {
@@ -482,7 +483,6 @@
           bubbles: true,
           cancelable: true,
           composed: true,
-          view: window,
         })
       );
     } catch (_) {
