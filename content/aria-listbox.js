@@ -665,6 +665,31 @@
     }
   }
 
+  /** Magnifier SVG via createElementNS (Trusted Types-safe; no HTML sinks). */
+  function createMagnifierSvg() {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("width", "14");
+    svg.setAttribute("height", "14");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    const circle = document.createElementNS(NS, "circle");
+    circle.setAttribute("cx", "7");
+    circle.setAttribute("cy", "7");
+    circle.setAttribute("r", "4.5");
+    circle.setAttribute("stroke", "currentColor");
+    circle.setAttribute("stroke-width", "1.75");
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", "M10.5 10.5L13.5 13.5");
+    path.setAttribute("stroke", "currentColor");
+    path.setAttribute("stroke-width", "1.75");
+    path.setAttribute("stroke-linecap", "round");
+    svg.appendChild(circle);
+    svg.appendChild(path);
+    return svg;
+  }
+
   class SearchHud {
     constructor() {
       /** @type {HTMLElement|null} */
@@ -679,9 +704,12 @@
       this._metaEl = null;
       /** @type {boolean} */
       this._enterAnimated = false;
+      /** @type {boolean} */
+      this._failed = false;
     }
 
     mount() {
+      if (this._failed) return;
       if (this._host && this._host.isConnected) return;
       if (this._host && !this._host.isConnected) {
         this._host = null;
@@ -691,62 +719,75 @@
         this._metaEl = null;
         this._enterAnimated = false;
       }
-      const host = document.createElement("div");
-      host.id = HOST_ID;
-      host.setAttribute("data-chrome-list-locator", "aria-hud");
-      host.setAttribute("aria-hidden", "true");
-      (document.documentElement || document.body).appendChild(host);
-      const shadow = host.attachShadow({ mode: "closed" });
-      const style = document.createElement("style");
-      style.textContent = HUD_CSS;
-      const box = document.createElement("div");
-      box.className = "box";
+      try {
+        const host = document.createElement("div");
+        host.id = HOST_ID;
+        host.setAttribute("data-chrome-list-locator", "aria-hud");
+        host.setAttribute("aria-hidden", "true");
+        (document.documentElement || document.body).appendChild(host);
+        const shadow = host.attachShadow({ mode: "closed" });
+        const style = document.createElement("style");
+        style.textContent = HUD_CSS;
+        const box = document.createElement("div");
+        box.className = "box";
 
-      const row = document.createElement("div");
-      row.className = "row";
+        const row = document.createElement("div");
+        row.className = "row";
 
-      const icon = document.createElement("div");
-      icon.className = "icon";
-      icon.setAttribute("aria-hidden", "true");
-      icon.innerHTML =
-        '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-        '<circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.75"/>' +
-        '<path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>' +
-        "</svg>";
+        const icon = document.createElement("div");
+        icon.className = "icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.appendChild(createMagnifierSvg());
 
-      const queryWrap = document.createElement("div");
-      queryWrap.className = "query-wrap";
-      const queryEl = document.createElement("span");
-      queryEl.className = "query is-empty";
-      queryEl.textContent = "";
-      const caret = document.createElement("span");
-      caret.className = "caret";
-      caret.setAttribute("aria-hidden", "true");
-      queryWrap.appendChild(queryEl);
-      queryWrap.appendChild(caret);
+        const queryWrap = document.createElement("div");
+        queryWrap.className = "query-wrap";
+        const queryEl = document.createElement("span");
+        queryEl.className = "query is-empty";
+        queryEl.textContent = "";
+        const caret = document.createElement("span");
+        caret.className = "caret";
+        caret.setAttribute("aria-hidden", "true");
+        queryWrap.appendChild(queryEl);
+        queryWrap.appendChild(caret);
 
-      const countEl = document.createElement("div");
-      countEl.className = "count";
-      countEl.textContent = "";
+        const countEl = document.createElement("div");
+        countEl.className = "count";
+        countEl.textContent = "";
 
-      row.appendChild(icon);
-      row.appendChild(queryWrap);
-      row.appendChild(countEl);
+        row.appendChild(icon);
+        row.appendChild(queryWrap);
+        row.appendChild(countEl);
 
-      const meta = document.createElement("div");
-      meta.className = "meta";
-      meta.textContent = "Type to filter…";
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = "Type to filter…";
 
-      box.appendChild(row);
-      box.appendChild(meta);
-      shadow.appendChild(style);
-      shadow.appendChild(box);
-      this._host = host;
-      this._box = box;
-      this._queryEl = queryEl;
-      this._countEl = countEl;
-      this._metaEl = meta;
-      this._enterAnimated = false;
+        box.appendChild(row);
+        box.appendChild(meta);
+        shadow.appendChild(style);
+        shadow.appendChild(box);
+        this._host = host;
+        this._box = box;
+        this._queryEl = queryEl;
+        this._countEl = countEl;
+        this._metaEl = meta;
+        this._enterAnimated = false;
+      } catch (_) {
+        // Trusted Types / CSP / DOM failures: leave session functional without HUD
+        this._failed = true;
+        try {
+          if (this._host && this._host.parentNode) {
+            this._host.parentNode.removeChild(this._host);
+          }
+        } catch (__) {
+          /* ignore */
+        }
+        this._host = null;
+        this._box = null;
+        this._queryEl = null;
+        this._countEl = null;
+        this._metaEl = null;
+      }
     }
 
     /**
@@ -878,9 +919,18 @@
       if (global.ListLocatorFuzzy && global.ListLocatorFuzzy.preparePinyin) {
         global.ListLocatorFuzzy.preparePinyin(this.options, (o) => o.label);
       }
-      this.hud.mount();
-      this.hud.updatePosition(this.listbox);
-      this.hud.setQuery(this.query, this.visibleOptions.length, this.options.length);
+      // HUD is best-effort: filter/keyboard must still register if HUD fails (e.g. CSP)
+      try {
+        this.hud.mount();
+        this.hud.updatePosition(this.listbox);
+        this.hud.setQuery(this.query, this.visibleOptions.length, this.options.length);
+      } catch (_) {
+        try {
+          this.hud.destroy();
+        } catch (__) {
+          /* ignore */
+        }
+      }
       document.addEventListener("keydown", this._onKeyDown, true);
       document.addEventListener("pointerdown", this._onPointerDown, true);
       window.addEventListener("scroll", this._onScrollResize, true);

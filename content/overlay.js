@@ -189,6 +189,31 @@
    * @typedef {{ value: string, label: string, disabled?: boolean, group?: string|null, selected?: boolean, optionIndex: number }} FlatOption
    */
 
+  /** Magnifier SVG via createElementNS (Trusted Types-safe; no HTML sinks). */
+  function createMagnifierSvg() {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("width", "14");
+    svg.setAttribute("height", "14");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    const circle = document.createElementNS(NS, "circle");
+    circle.setAttribute("cx", "7");
+    circle.setAttribute("cy", "7");
+    circle.setAttribute("r", "4.5");
+    circle.setAttribute("stroke", "currentColor");
+    circle.setAttribute("stroke-width", "1.75");
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", "M10.5 10.5L13.5 13.5");
+    path.setAttribute("stroke", "currentColor");
+    path.setAttribute("stroke-width", "1.75");
+    path.setAttribute("stroke-linecap", "round");
+    svg.appendChild(circle);
+    svg.appendChild(path);
+    return svg;
+  }
+
   class SelectOverlay {
     constructor() {
       /** @type {HTMLElement|null} */
@@ -323,11 +348,7 @@
       const iconWrap = document.createElement("div");
       iconWrap.className = "search-icon";
       iconWrap.setAttribute("aria-hidden", "true");
-      iconWrap.innerHTML =
-        '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-        '<circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.75"/>' +
-        '<path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>' +
-        "</svg>";
+      iconWrap.appendChild(createMagnifierSvg());
       const search = document.createElement("input");
       search.className = "search";
       search.type = "search";
