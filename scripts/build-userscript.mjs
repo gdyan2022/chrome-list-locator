@@ -26,12 +26,18 @@ const SOURCE_FILES = [
   "content/userscript-bootstrap.js",
 ];
 
+const REPO_URL = "https://github.com/gdyan2022/chrome-list-locator";
+const RAW_USER_JS =
+  "https://raw.githubusercontent.com/gdyan2022/chrome-list-locator/main/dist/chrome-list-locator.user.js";
+
 function metadataHeader(version) {
   return `// ==UserScript==
 // @name         Chrome List Locator
-// @namespace    https://github.com/gdyan/chrome-list-locator
+// @namespace    ${REPO_URL}
 // @version      ${version}
 // @description  Searchable fuzzy/pinyin matching for long native select and ARIA listbox dropdowns.
+// @homepageURL  ${REPO_URL}
+// @supportURL   ${REPO_URL}/issues
 // @match        *://*/*
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -40,8 +46,8 @@ function metadataHeader(version) {
 // @grant        GM_registerMenuCommand
 // @grant        GM_unregisterMenuCommand
 // @run-at       document-idle
-// @updateURL    https://example.invalid/chrome-list-locator.user.js
-// @downloadURL  https://example.invalid/chrome-list-locator.user.js
+// @updateURL    ${RAW_USER_JS}
+// @downloadURL  ${RAW_USER_JS}
 // ==/UserScript==
 `;
 }

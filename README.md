@@ -61,11 +61,22 @@ Chrome **Developer mode** is required for unpacked extensions:
 Chrome **Developer mode is not required** for the userscript path (only Tampermonkey itself).
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/) from your browser’s extension store.
-2. Install the checked-in artifact [`dist/chrome-list-locator.user.js`](dist/chrome-list-locator.user.js) (open the file / raw URL in the browser, or use Tampermonkey → Create new script → paste).
-3. Or build locally: `node scripts/build-userscript.mjs`
-4. **Do not run the Chrome extension and the userscript on the same profile at once** — first runtime wins via a DOM marker (`data-cll-runtime`), but only one channel should be enabled.
-5. Settings for the userscript live in the **Tampermonkey menu** (global toggle, disable this site, set threshold, show settings) — not the extension popup.
-6. Test against `test/demo.html` using a **local static server** (default metadata is `@match *://*/*`).
+2. Install the script with one of the methods below.
+3. **Do not run the Chrome extension and the userscript on the same profile at once** — first runtime wins via a DOM marker (`data-cll-runtime`), but only one channel should be enabled.
+4. Settings for the userscript live in the **Tampermonkey menu** (global toggle, disable this site, set threshold, show settings) — not the extension popup.
+5. Test against `test/demo.html` using a **local static server** (default metadata is `@match *://*/*`).
+
+### 方式一：Greasy Fork
+
+- Greasy Fork 发布链接（占位，发布后回填）：`https://greasyfork.org/scripts/XXXX-chrome-list-locator`
+
+### 方式二：GitHub raw 直装（推荐，真实链接）
+
+打开（或在 Tampermonkey 中安装）仓库跟踪的构建产物：
+
+https://raw.githubusercontent.com/gdyan2022/chrome-list-locator/main/dist/chrome-list-locator.user.js
+
+本地也可使用仓库中的 [`dist/chrome-list-locator.user.js`](dist/chrome-list-locator.user.js)，或 `node scripts/build-userscript.mjs` 自行重建。
 
 ### file:// testing for userscripts
 
@@ -74,7 +85,18 @@ Default `@match *://*/*` does **not** cover `file://` pages. For local file demo
 - serve the demo over `http://localhost`, **or**
 - temporarily add `// @match file:///*` to the userscript metadata (and allow Tampermonkey access to file URLs if the browser asks).
 
-### Build / release notes (maintainers)
+### 发布流程
+
+凡 **`dist/` 内容变化**（核心逻辑、userscript 修复、元数据 URL 等）必须 **bump `manifest.json` 的 `version`**，否则已安装用户的 Tampermonkey **不会**按 `@updateURL` 拉取到新版本。
+
+推荐步骤：
+
+1. 改代码（`content/`、`popup/`、构建脚本等）
+2. **Bump** `manifest.json` → `version`（单一版本源，同时写入 userscript `@version`）
+3. `node scripts/build-userscript.mjs` 生成 `dist/chrome-list-locator.user.js`
+4. `node scripts/build-userscript.mjs --check` 确认 dist 与源码无漂移
+5. 提交（**必须包含 dist**）并 `push` 到 `main`
+6. （可选）在 Greasy Fork 同步/粘贴新版 userscript，并回填 README 中的 Greasy Fork 链接
 
 ```bash
 node scripts/build-userscript.mjs          # write dist/
@@ -82,8 +104,8 @@ node scripts/build-userscript.mjs --check  # fail if dist drifts from sources
 ```
 
 - `manifest.json` `version` is the single source for userscript `@version`.
-- Rebuild and commit `dist/chrome-list-locator.user.js` before release.
-- Placeholder `@updateURL` / `@downloadURL` live in `scripts/build-userscript.mjs` until a canonical raw URL exists.
+- `@updateURL` / `@downloadURL` point at the GitHub raw `main` artifact above.
+- 仓库：https://github.com/gdyan2022/chrome-list-locator
 
 ## Manual test checklist (`test/demo.html`)
 

@@ -1,8 +1,10 @@
 // ==UserScript==
 // @name         Chrome List Locator
-// @namespace    https://github.com/gdyan/chrome-list-locator
-// @version      3.0.0
+// @namespace    https://github.com/gdyan2022/chrome-list-locator
+// @version      3.0.1
 // @description  Searchable fuzzy/pinyin matching for long native select and ARIA listbox dropdowns.
+// @homepageURL  https://github.com/gdyan2022/chrome-list-locator
+// @supportURL   https://github.com/gdyan2022/chrome-list-locator/issues
 // @match        *://*/*
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -11,8 +13,8 @@
 // @grant        GM_registerMenuCommand
 // @grant        GM_unregisterMenuCommand
 // @run-at       document-idle
-// @updateURL    https://example.invalid/chrome-list-locator.user.js
-// @downloadURL  https://example.invalid/chrome-list-locator.user.js
+// @updateURL    https://raw.githubusercontent.com/gdyan2022/chrome-list-locator/main/dist/chrome-list-locator.user.js
+// @downloadURL  https://raw.githubusercontent.com/gdyan2022/chrome-list-locator/main/dist/chrome-list-locator.user.js
 // ==/UserScript==
 
 /* ---- content/pinyin-data.js ---- */
