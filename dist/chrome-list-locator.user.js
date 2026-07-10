@@ -1,8 +1,9 @@
 // ==UserScript==
 // @name         Chrome List Locator
 // @namespace    https://github.com/gdyan2022/chrome-list-locator
-// @version      3.0.1
+// @version      3.0.2
 // @description  Searchable fuzzy/pinyin matching for long native select and ARIA listbox dropdowns.
+// @license      MIT
 // @homepageURL  https://github.com/gdyan2022/chrome-list-locator
 // @supportURL   https://github.com/gdyan2022/chrome-list-locator/issues
 // @match        *://*/*

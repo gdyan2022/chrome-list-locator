@@ -45,7 +45,7 @@
 
 ### Development
 
-构建用户脚本：`node scripts/build-userscript.mjs`（`--check` 校验 dist 无漂移）。发布时请 bump `manifest.json` 的 `version`。设计与实现说明见 `docs/design/`。
+构建用户脚本：`node scripts/build-userscript.mjs`（`--check` 校验 dist 无漂移）。发布时请 bump `manifest.json` 的 `version`。设计与实现说明见 `docs/design/`。本项目以 MIT 许可发布。
 
 ---
 
@@ -92,4 +92,4 @@ Do not run the extension and the userscript on the same browser profile at once.
 
 ### Development
 
-Build the userscript with `node scripts/build-userscript.mjs` (`--check` verifies dist has not drifted). Bump `manifest.json` `version` when releasing. Design notes live under `docs/design/`.
+Build the userscript with `node scripts/build-userscript.mjs` (`--check` verifies dist has not drifted). Bump `manifest.json` `version` when releasing. Design notes live under `docs/design/`. Released under the MIT License.

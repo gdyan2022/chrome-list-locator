@@ -36,6 +36,7 @@ function metadataHeader(version) {
 // @namespace    ${REPO_URL}
 // @version      ${version}
 // @description  Searchable fuzzy/pinyin matching for long native select and ARIA listbox dropdowns.
+// @license      MIT
 // @homepageURL  ${REPO_URL}
 // @supportURL   ${REPO_URL}/issues
 // @match        *://*/*
