@@ -25,7 +25,7 @@
 1. 安装 [Tampermonkey](https://www.tampermonkey.net/)
 2. 用 GitHub raw 直装：  
    https://raw.githubusercontent.com/gdyan2022/chrome-list-locator/main/dist/chrome-list-locator.user.js  
-   或等待 [Greasy Fork](https://greasyfork.org/) 上架（链接即将发布）
+   或从 [Greasy Fork](https://greasyfork.org/zh-CN/scripts/586426-chrome-list-locator) 安装（推荐，自动更新）
 3. Chrome 用户需在扩展详情中开启 **「允许用户脚本」**（Allow User Scripts）
 
 **Chrome 扩展（未打包）**
@@ -72,7 +72,7 @@ Native long selects force you to scroll and hunt by eye through hundreds of rows
 1. Install [Tampermonkey](https://www.tampermonkey.net/)
 2. Install from GitHub raw:  
    https://raw.githubusercontent.com/gdyan2022/chrome-list-locator/main/dist/chrome-list-locator.user.js  
-   or wait for the [Greasy Fork](https://greasyfork.org/) listing (link forthcoming)
+   or install from [Greasy Fork](https://greasyfork.org/en/scripts/586426-chrome-list-locator) (recommended, auto-updates)
 3. On Chrome, enable **Allow User Scripts** on the Tampermonkey extension details page
 
 **Chrome extension (unpacked)**
